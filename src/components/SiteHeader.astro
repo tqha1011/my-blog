@@ -1,0 +1,205 @@
+---
+import { NAV, SITE } from '../consts.ts';
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
+---
+
+<header class="site-header on-brand">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
+      <BrandMark />
+      <span>{SITE.title}</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Chính">
+      <ul>
+        {NAV.map((item) => (
+          <li><a href={item.href} aria-current={current(item.href)}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <button type="button" class="search" data-search-open>
+        <Icon name="search" />
+        <span class="label">Tìm bài viết</span>
+        <kbd aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <ThemeToggle />
+      <button type="button" class="menu-open" data-menu-open aria-haspopup="dialog">
+        <Icon name="menu" />
+        <span class="visually-hidden">Mở menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="panel">
+    <form method="dialog">
+      <button class="close">
+        <Icon name="x" />Đóng
+      </button>
+    </form>
+    <nav aria-label="Chính">
+      <ul>
+        {[{ label: 'Trang chủ', href: '/', icon: 'house' }, ...NAV].map((item) => (
+          <li>
+            <a href={item.href} aria-current={item.href === '/' ? (path === '/' ? 'page' : undefined) : current(item.href)}>
+              <Icon name={item.icon} />{item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('#menu')!;
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
+  // Bấm vào nền tối bên ngoài bảng thì đóng.
+  menu.addEventListener('click', (event) => {
+    if (event.target === menu) menu.close();
+  });
+  // Quay lại bằng nút Back không được giữ menu đang mở.
+  addEventListener('pagehide', () => menu.close());
+  // Kéo rộng cửa sổ thì menu ngang hiện ra, bảng này không còn cần.
+  matchMedia('(min-width: 62rem)').addEventListener('change', (query) => {
+    if (query.matches) menu.close();
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: var(--header);
+    border-bottom: 1px solid var(--brand-mid);
+  }
+  .bar { display: flex; align-items: center; gap: 2.5rem; height: 100%; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.75rem;
+    font: 600 1.25rem var(--font-mono);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .main-nav { align-self: stretch; }
+  .main-nav ul { display: flex; gap: 2rem; height: 100%; margin: 0; padding: 0; list-style: none; }
+  .main-nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .main-nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background: var(--brand-bright);
+    scale: 0 1;
+    transform-origin: left;
+  }
+  .main-nav a:hover { color: var(--brand-bright); }
+  .main-nav a:hover::after,
+  .main-nav a[aria-current]::after { scale: 1 1; }
+  .main-nav a[aria-current] { color: var(--brand-bright); font-weight: 600; }
+
+  .tools { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+  .search,
+  .menu-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    color: var(--on-brand);
+    cursor: pointer;
+  }
+  .search {
+    min-width: 17rem;
+    justify-content: flex-start;
+    padding: 0 0.6rem 0 0.9rem;
+    border: 1px solid var(--brand-mid);
+    color: var(--on-brand-muted);
+    font-size: 0.9375rem;
+  }
+  .search:hover { border-color: var(--brand-bright); color: var(--brand-bright); }
+  kbd { margin-left: auto; padding: 0 0.45rem; border: 1px solid var(--brand-mid); font: 0.75rem/1.8 var(--font-mono); }
+  .menu-open { display: none; width: 2.75rem; }
+  .menu-open:hover { background: var(--brand-mid); color: var(--brand-bright); }
+
+  @media (max-width: 76rem) {
+    .search { min-width: 0; }
+    .search kbd { display: none; }
+  }
+  @media (max-width: 62rem) {
+    .main-nav { display: none; }
+    .menu-open { display: flex; }
+    .bar { gap: 1rem; }
+    .tools { gap: 0.25rem; }
+    .search { justify-content: center; width: 2.75rem; padding: 0; border: 0; color: var(--on-brand); }
+    .search .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  /* Không có JavaScript: các nút vô dụng thì ẩn, giữ lại menu ngang. */
+  :global(html:not([data-theme])) .search,
+  :global(html:not([data-theme])) .menu-open { display: none; }
+  :global(html:not([data-theme])) .main-nav { display: block; overflow-x: auto; }
+
+  .menu {
+    width: min(22rem, 100vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .menu::backdrop { background: rgb(10 8 4 / 60%); }
+  .panel { display: flex; flex-direction: column; min-height: 100%; padding: 0.75rem 1.25rem 2rem; }
+  .panel form { align-self: flex-end; }
+  .close {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .panel ul { margin: 1rem 0 0; padding: 0; border-top: 3px solid var(--ink); list-style: none; }
+  .panel li { border-bottom: 1px solid var(--line); }
+  .panel a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    color: var(--ink);
+    font: 600 1.25rem var(--font-display);
+    text-decoration: none;
+  }
+  .panel a[aria-current] { color: var(--accent); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .main-nav a::after { transition: scale 0.2s var(--ease); }
+    .menu[open] { animation: slide-in 0.25s var(--ease); }
+    @keyframes slide-in { from { translate: 100% 0; } }
+  }
+</style>

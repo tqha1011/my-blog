@@ -1,0 +1,64 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../utils/posts.ts';
+import { readingMinutes } from '../utils/readingTime.ts';
+import Cover from './Cover.astro';
+import TagList from './TagList.astro';
+
+export interface Props {
+  post: CollectionEntry<'blog'>;
+  /** `row`: ảnh bên trái, chữ bên phải khi đủ rộng. */
+  layout?: 'card' | 'row';
+  heading?: 'h2' | 'h3';
+  /** Thẻ nằm ở màn đầu. */
+  eager?: boolean;
+}
+const { post, layout = 'card', heading: Heading = 'h2', eager = false } = Astro.props;
+const { id, data, body } = post;
+---
+
+<article class={layout}>
+  <div class="inner">
+    <Cover class="thumb" seed={id} image={data.cover} eager={eager} />
+    <div class="text">
+      <TagList tags={data.tags} />
+      <Heading class="title">
+        <a href={`/blog/${id}/`}>{data.title}</a>
+      </Heading>
+      <p class="desc">{data.description}</p>
+      <p class="meta">
+        <time datetime={data.pubDate.toISOString().slice(0, 10)}>{formatDate(data.pubDate)}</time>
+        <span>{readingMinutes(body ?? '')} phút đọc</span>
+      </p>
+    </div>
+  </div>
+</article>
+
+<style>
+  article { container-type: inline-size; height: 100%; }
+  .inner { position: relative; display: flex; flex-direction: column; gap: 1.25rem; }
+  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; min-width: 0; }
+  /* Chủ đề nằm trên lớp phủ của liên kết để vẫn bấm được. */
+  .text > :global(ul) { position: relative; z-index: 1; }
+  .title { font-size: 1.4rem; line-height: 1.4; }
+  .title a {
+    color: var(--ink);
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+  }
+  /* Cả thẻ bấm được. */
+  .title a::after { content: ''; position: absolute; inset: 0; }
+  .inner:hover .title a { color: var(--accent); text-decoration-color: currentColor; }
+  .desc { color: var(--muted); }
+
+  @container (min-width: 36rem) {
+    .row .inner { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; align-items: start; }
+    .row .title { font-size: 1.625rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .inner :global(.thumb > *) { transition: scale 0.35s var(--ease); }
+    .inner:hover :global(.thumb > *) { scale: 1.04; }
+    .title a { transition: color 0.15s, text-decoration-color 0.15s; }
+  }
+</style>

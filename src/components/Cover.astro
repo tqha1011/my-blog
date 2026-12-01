@@ -1,0 +1,86 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { coverTiles } from '../utils/cover.ts';
+
+export interface Props {
+  /** Dùng để sinh bìa khi bài không có ảnh. */
+  seed: string;
+  image?: ImageMetadata;
+  alt?: string;
+  /** Bề rộng ảnh lớn nhất cần tạo. */
+  width?: number;
+  /** Số cột và hàng gạch của bìa tự sinh. */
+  columns?: number;
+  rows?: number;
+  /** Ảnh ở màn đầu thì tải ngay và vẽ cùng lúc với trang. */
+  eager?: boolean;
+  /** Ảnh chính của trang: ưu tiên tải trước các ảnh khác. */
+  priority?: boolean;
+  class?: string;
+}
+
+const {
+  seed, image, alt = '', width = 720, columns = 8, rows = 5, eager = false, priority = false,
+  class: className,
+} = Astro.props;
+const tiles = image ? [] : coverTiles(seed, columns * rows);
+const SIZE = 20;
+---
+
+<div class:list={['cover', className]} style={`--ratio:${columns}/${rows}`}>
+  {image ? (
+    <Image
+      src={image}
+      alt={alt}
+      width={Math.min(width, image.width)}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding={eager ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : 'auto'}
+    />
+  ) : (
+    <svg
+      viewBox={`0 0 ${columns * SIZE} ${rows * SIZE}`}
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      {tiles.map((tile, index) => (
+        <g transform={`translate(${(index % columns) * SIZE} ${Math.floor(index / columns) * SIZE})`}>
+          {tile.tone > 0 && (
+            <path
+              class={`tone-${tile.tone}`}
+              d="M0 0H20A20 20 0 0 1 0 20Z"
+              transform={`rotate(${tile.turn * 90} 10 10)`}
+            />
+          )}
+        </g>
+      ))}
+    </svg>
+  )}
+</div>
+
+<style>
+  .cover { position: relative; overflow: hidden; aspect-ratio: var(--ratio); background: var(--brand); }
+  .cover :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+  /* Ảnh chụp màn hình nền trắng cần một đường viền để không tan vào trang. */
+  .cover:has(:global(img))::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    pointer-events: none;
+  }
+  /* Trên mảng đen, ảnh chụp có phần tối cần viền sáng mới tách được khỏi nền. */
+  :global(.on-brand) .cover:has(:global(img))::after {
+    border-color: color-mix(in srgb, var(--on-brand) 28%, transparent);
+  }
+  svg { display: block; width: 100%; height: 100%; }
+  .tone-1 { fill: var(--brand-mid); }
+  .tone-2 { fill: var(--brand-bright); }
+</style>

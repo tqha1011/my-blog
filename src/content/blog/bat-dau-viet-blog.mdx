@@ -1,0 +1,70 @@
+---
+title: Bắt đầu viết blog bằng Astro
+description: Bài mẫu giới thiệu cách viết bài mới và những kiểu khối mã mà blog hỗ trợ.
+pubDate: 2026-12-01
+tags: [Astro, Blog]
+cover: ./anh/bat-dau-viet-blog/trang-chu-de.png
+coverAlt: Trang chủ đề của blog, mỗi chủ đề có một bìa gạch bông riêng
+---
+
+Đây là **bài mẫu**. Bạn có thể sửa hoặc xoá nó khi đã có bài đầu tiên của mình.
+
+## Tạo một bài mới
+
+Mỗi bài là một file `.md` hoặc `.mdx` trong thư mục `src/content/blog/`. Tên file chính là đường dẫn của bài.
+
+```md title="src/content/blog/bai-dau-tien.md"
+---
+title: Bài đầu tiên
+description: Một câu tóm tắt nội dung.
+pubDate: 2026-12-01
+tags: [Ghi chép]
+---
+
+Nội dung bắt đầu từ đây.
+```
+
+### Chạy thử trên máy
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## Chèn hình
+
+Đặt ảnh vào một thư mục cạnh bài viết rồi gọi bằng đường dẫn tương đối. Phần trong dấu ngoặc kép
+sẽ thành chú thích dưới ảnh, và người đọc bấm vào ảnh để phóng to.
+
+```md title="src/content/blog/bai-dau-tien.md" wrap
+![Mô tả ảnh cho người dùng trình đọc màn hình](./anh/bai-dau-tien/so-do.png "Chú thích hiện dưới ảnh")
+```
+
+![Sơ đồ: file Markdown qua bước build thành trang HTML và chỉ mục tìm kiếm](./anh/bat-dau-viet-blog/luong-dung-trang.svg "Từ một file bài viết đến trang web")
+
+## Khối mã
+
+Bạn có thể đặt tên file, đánh dấu dòng và hiện phần thay đổi.
+
+```ts title="src/utils/chao.ts" {2}
+export function chao(ten: string) {
+  return `Xin chào, ${ten}!`;
+}
+```
+
+```js title="cau-hinh.js" del={2} ins={3}
+export default {
+  theme: 'light',
+  theme: 'auto',
+};
+```
+
+## Những định dạng khác
+
+> Viết ra là cách nhanh nhất để biết mình đã thật sự hiểu hay chưa.
+
+| Lệnh         | Tác dụng                      |
+| ------------ | ----------------------------- |
+| `pnpm dev`   | Chạy máy chủ phát triển       |
+| `pnpm build` | Dựng trang tĩnh vào `dist/`   |
+| `pnpm test`  | Chạy kiểm thử cho phần tiện ích |

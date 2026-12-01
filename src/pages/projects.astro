@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import ProjectList from '../components/ProjectList.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'vi'),
+);
+---
+
+<BaseLayout title="Dự án" description="Những thứ tôi đã và đang làm.">
+  <PageHeader title="Dự án" lead="Những thứ tôi đã và đang làm." />
+  <div class="wrap list">
+    <ProjectList projects={projects} />
+  </div>
+</BaseLayout>
+
+<style>
+  .list { padding-block: 2rem 3.5rem; }
+</style>

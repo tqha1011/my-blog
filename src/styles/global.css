@@ -1,0 +1,231 @@
+/*
+ * Hắc Kim: giấy trắng để đọc, mảng đen ấm và một họ màu vàng kim duy nhất.
+ * Quy tắc: góc vuông ở mọi nơi; không gradient, không quầng sáng; màu nhấn chỉ
+ * dành cho liên kết, nút chính và trạng thái đang chọn. Vàng sáng chỉ dùng trên
+ * nền đen; trên giấy trắng dùng vàng sẫm cho đủ tương phản. Logo công nghệ và
+ * khối mã là nội dung nên giữ màu riêng.
+ */
+:root {
+  color-scheme: light;
+
+  --paper: light-dark(#ffffff, #0c0b09);
+  --wash: light-dark(#f4f3ef, #151310);
+  --ink: light-dark(#12100b, #eeeae0);
+  --muted: light-dark(#56524a, #aaa393);
+  --line: light-dark(#e1ded5, #2c2820);
+  --accent: light-dark(#775500, #eab838);
+  --accent-soft: light-dark(#f8eecf, #2d2410);
+  --on-accent: light-dark(#ffffff, #171000);
+
+  /* Mảng đen cho đầu trang, bài mới nhất, bìa tự sinh và chân trang. */
+  --brand: light-dark(#0e0c09, #17140e);
+  --brand-mid: light-dark(#382c10, #3c3012);
+  --brand-bright: #eab838;
+  --on-bright: #171000;
+  --on-brand: #f8f4e9;
+  --on-brand-muted: #bcb39d;
+
+  --font-display: 'Literata', Georgia, serif;
+  --font: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --page: 96rem;
+  --header: 4rem;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: calc(var(--header) + 1.5rem);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+main { display: flex; flex: 1; flex-direction: column; }
+
+/* Chữ tiếng Việt có dấu chồng nên tiêu đề cần khoảng dòng rộng hơn thường lệ. */
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem); letter-spacing: -0.015em; line-height: 1.22; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.375rem; }
+
+p { margin: 0; text-wrap: pretty; }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { text-decoration-thickness: 2px; }
+
+button { font: inherit; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--brand-mid); color: var(--on-brand); }
+
+img { max-width: 100%; height: auto; }
+
+.icon { flex: none; width: 1.25rem; height: 1.25rem; }
+
+.wrap {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Dòng thông tin phụ: ngày, thời gian đọc. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.meta > * { display: inline-flex; align-items: center; gap: 0.45rem; }
+.meta .icon { width: 1rem; height: 1rem; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.35rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { text-decoration: none; filter: brightness(1.1); }
+.button.ghost { background: transparent; color: var(--accent); }
+.button.ghost:hover { background: var(--accent-soft); filter: none; }
+
+/* Mảng đậm: đổi màu chữ, liên kết và viền focus cho đủ tương phản. */
+.on-brand { background: var(--brand); color: var(--on-brand); }
+.on-brand a { color: var(--on-brand); }
+.on-brand .meta { color: var(--on-brand-muted); }
+.on-brand :focus-visible { outline-color: var(--brand-bright); }
+.on-brand .button { border-color: var(--brand-bright); background: var(--brand-bright); color: var(--on-bright); }
+.on-brand .button.ghost { background: transparent; color: var(--on-brand); border-color: var(--on-brand-muted); }
+.on-brand .button.ghost:hover { background: var(--brand-mid); }
+
+/* Tiêu đề khu vực: một vạch mực dày phía trên thay cho khung hộp. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--ink);
+}
+.section-head h2 { font-size: 1.375rem; }
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Lưới thẻ bài, dùng ở danh sách bài, chủ đề và trang 404. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  gap: 2.5rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Nội dung bài viết: chữ to, thoáng. */
+.prose { font-size: 1.125rem; line-height: 1.85; }
+.prose > * { margin-block: 0; }
+.prose > * + * { margin-top: 1.5rem; }
+.prose > h2 { margin-top: 3.5rem; font-size: 1.875rem; }
+.prose > h3 { margin-top: 2.5rem; font-size: 1.4rem; }
+.prose :is(h2, h3) + * { margin-top: 1rem; }
+.prose strong { font-weight: 600; }
+.prose li + li { margin-top: 0.5rem; }
+.prose li::marker { color: var(--accent); }
+.prose :is(ul, ol) { padding-left: 1.4rem; }
+.prose :not(pre) > code {
+  padding: 0.12em 0.4em;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.prose blockquote {
+  margin-inline: 0;
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  border-left: 4px solid var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-style: italic;
+  line-height: 1.65;
+}
+.prose figure { margin-inline: 0; }
+.prose img { display: block; border: 1px solid var(--line); cursor: zoom-in; }
+.prose p:has(> img:only-child) { line-height: 0; }
+.prose figcaption { margin-top: 0.75rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
+.prose .table-wrap { overflow-x: auto; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.prose :is(th, td) { padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+.prose th { border-bottom: 2px solid var(--ink); font-weight: 600; }
+.prose hr { margin-block: 3rem; border: 0; border-top: 1px solid var(--line); }
+
+/* Expressive Code vẫn cộng thêm độ dày viền vào bo góc, nên ép về vuông. */
+.expressive-code *,
+.expressive-code *::before,
+.expressive-code *::after { border-radius: 0 !important; }
+/* Khối dòng lệnh không có tên thì bỏ thanh tiêu đề trống. */
+.expressive-code .frame.is-terminal:not(.has-title) .header { display: none; }
+.expressive-code .frame.is-terminal:not(.has-title) pre { border: 1px solid var(--line); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Cố ý không có hiệu ứng chuyển trang: hai trang hoà vào nhau (mảng đen đè giấy trắng,
+ * chữ chồng chữ) nhìn như chớp. Trình duyệt tự giữ trang cũ tới khi trang mới vẽ xong.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  .button, .more .icon { transition: filter 0.15s, background-color 0.15s, translate 0.2s var(--ease); }
+  .button:active { scale: 0.97; }
+  .more:hover .icon { translate: 4px 0; }
+}

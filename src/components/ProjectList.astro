@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Cover from './Cover.astro';
+import Icon from './Icon.astro';
+
+export interface Props {
+  projects: CollectionEntry<'projects'>[];
+  heading?: 'h2' | 'h3';
+}
+const { projects, heading: Heading = 'h2' } = Astro.props;
+---
+
+<ul class="projects">
+  {projects.map(({ data }) => (
+    <li>
+      <Cover seed={data.name} columns={10} rows={3} />
+      <div class="text">
+        <Heading class="name">{data.name}</Heading>
+        <p>{data.description}</p>
+        {data.tech.length > 0 && (
+          <ul class="tech" aria-label="Công nghệ">
+            {data.tech.map((name) => <li>{name}</li>)}
+          </ul>
+        )}
+        {(data.url || data.repo) && (
+          <p class="links">
+            {data.url && (
+              <a class="button" href={data.url}>
+                <Icon name="external-link" />Xem trang<span class="visually-hidden"> của {data.name}</span>
+              </a>
+            )}
+            {data.repo && (
+              <a class="button ghost" href={data.repo}>
+                <Icon name="code" />Mã nguồn<span class="visually-hidden"> của {data.name}</span>
+              </a>
+            )}
+          </p>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .projects > li { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--paper); }
+  .text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 0.85rem; padding: 1.5rem; }
+  .name { font-size: 1.4rem; }
+  .text > p { color: var(--muted); }
+  .tech { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; padding: 0; color: var(--ink); font: 0.8125rem/1.8 var(--font-mono); list-style: none; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: auto; padding-top: 0.5rem; }
+</style>

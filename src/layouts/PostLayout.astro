@@ -1,0 +1,202 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+
+import Cover from '../components/Cover.astro';
+import Giscus from '../components/Giscus.astro';
+import Icon from '../components/Icon.astro';
+import Lightbox from '../components/Lightbox.astro';
+import TagList from '../components/TagList.astro';
+import TOC from '../components/TOC.astro';
+import { SITE } from '../consts.ts';
+import { getPosts } from '../utils/content.ts';
+import { adjacentPosts, formatDate } from '../utils/posts.ts';
+import { readingMinutes } from '../utils/readingTime.ts';
+import BaseLayout from './BaseLayout.astro';
+
+export interface Props {
+  post: CollectionEntry<'blog'>;
+  headings: MarkdownHeading[];
+}
+const { post, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, cover, coverAlt } = post.data;
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = toc.length > 1;
+const minutes = readingMinutes(post.body ?? '');
+const { newer, older } = adjacentPosts(await getPosts(), post.id);
+const neighbours = [
+  { post: older, label: 'Bài trước', icon: 'arrow-left' },
+  { post: newer, label: 'Bài sau', icon: 'arrow-right' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={`/og/${post.id}.png`}
+  type="article"
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+>
+  <div class="progress" aria-hidden="true"></div>
+
+  <article data-pagefind-body>
+    <header class="head">
+      <div class:list={['wrap', 'columns', { solo: !showToc }]}>
+        <div class="column">
+          <div data-pagefind-ignore><TagList tags={tags} /></div>
+          <h1>{title}</h1>
+          <p class="standfirst">{description}</p>
+          <p class="meta" data-pagefind-ignore>
+            <span><Icon name="user" />{SITE.author}</span>
+            <span><Icon name="calendar" />
+              <time datetime={pubDate.toISOString().slice(0, 10)}>{formatDate(pubDate)}</time>
+            </span>
+            {updatedDate && <span>Cập nhật {formatDate(updatedDate)}</span>}
+            <span><Icon name="clock" />{minutes} phút đọc</span>
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <div class:list={['wrap', 'columns', 'body', { solo: !showToc }]}>
+      <div class="column">
+        {cover ? (
+          <div class="cover-image" data-zoom>
+            <Cover seed={post.id} image={cover} alt={coverAlt} width={1800} eager priority />
+          </div>
+        ) : (
+          <Cover class="band" seed={post.id} columns={16} rows={2} />
+        )}
+        {showToc && (
+          <details data-pagefind-ignore>
+            <summary><Icon name="list" />Mục lục</summary>
+            <TOC headings={toc} />
+          </details>
+        )}
+        <div class="prose" data-zoom>
+          <slot />
+        </div>
+
+        <div data-pagefind-ignore>
+          {(newer || older) && (
+            <nav class="pager" aria-label="Bài liền kề">
+              {neighbours.map(({ post: other, label, icon }) =>
+                other ? (
+                  <a href={`/blog/${other.id}/`}>
+                    <Cover seed={other.id} image={other.data.cover} width={240} />
+                    <span>
+                      <small><Icon name={icon} />{label}</small>
+                      <strong>{other.data.title}</strong>
+                    </span>
+                  </a>
+                ) : null,
+              )}
+            </nav>
+          )}
+          <Giscus />
+        </div>
+      </div>
+
+      {showToc && (
+        <aside class="toc" data-pagefind-ignore>
+          <nav aria-label="Mục lục">
+            <p>Mục lục</p>
+            <TOC headings={toc} />
+          </nav>
+        </aside>
+      )}
+    </div>
+  </article>
+  <Lightbox />
+</BaseLayout>
+
+<script>
+  // Vạch tiến độ đọc dưới thanh đầu trang.
+  const article = document.querySelector<HTMLElement>('.prose');
+  const bar = document.querySelector<HTMLElement>('.progress');
+  let queued = false;
+
+  function update() {
+    queued = false;
+    if (!article || !bar) return;
+    const box = article.getBoundingClientRect();
+    const length = box.height - innerHeight / 2;
+    const read = innerHeight / 2 - box.top;
+    const progress = length > 0 ? Math.min(1, Math.max(0, read / length)) : 1;
+    bar.style.scale = `${progress} 1`;
+  }
+
+  addEventListener(
+    'scroll',
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    },
+    { passive: true },
+  );
+  update();
+</script>
+
+<style>
+  .progress {
+    position: fixed;
+    inset: calc(var(--header) - 3px) 0 auto;
+    z-index: 21;
+    height: 3px;
+    background: var(--brand-bright);
+    scale: 0 1;
+    transform-origin: left;
+  }
+
+  .head { padding-block: clamp(1.25rem, 2.5vw, 2rem); background: var(--wash); }
+  /* Đầu bài và thân bài dùng chung lưới để thẳng mép trái. */
+  .columns { display: grid; grid-template-columns: minmax(0, 56rem); justify-content: center; gap: 0 5rem; }
+  .column { min-width: 0; }
+  .head h1 { margin-top: 0.75rem; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.625rem); }
+  .standfirst { max-width: 44rem; margin-top: 0.5rem; color: var(--muted); font-size: 1.0625rem; }
+  .head .meta { margin-top: 0.75rem; }
+
+  .body { padding-block: 1.75rem 3.5rem; }
+  .cover-image { margin-bottom: 1.75rem; }
+  .cover-image :global(.cover) { cursor: zoom-in; }
+  .body :global(.band) { margin-bottom: 1.75rem; }
+  /* Màn rộng: bìa thấp lại, phần bị cắt xem được khi bấm phóng to. */
+  @media (min-width: 48rem) {
+    .cover-image :global(.cover) { aspect-ratio: 3 / 1; }
+  }
+
+  /* Chữ giữ độ rộng dễ đọc; hình, mã và bảng được nới rộng hơn. */
+  .prose > :global(*) { max-width: 44rem; }
+  .prose > :global(figure),
+  .prose > :global(.expressive-code),
+  .prose > :global(.table-wrap),
+  .prose > :global(p:has(> img:only-child)) { max-width: 100%; }
+
+  details { margin-bottom: 2.5rem; padding: 0 1.25rem; background: var(--wash); }
+  summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; font-weight: 600; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] { padding-bottom: 1rem; }
+  .toc { display: none; }
+
+  .pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 1.5rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 2px solid var(--ink); }
+  .pager a { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.25rem; align-items: center; color: var(--ink); text-decoration: none; }
+  .pager span { display: flex; flex-direction: column; gap: 0.35rem; }
+  .pager small { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.8125rem; }
+  .pager small :global(.icon) { width: 1rem; height: 1rem; }
+  .pager strong { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; line-height: 1.45; }
+  .pager a:hover strong { color: var(--accent); text-decoration: underline; }
+
+  @media (min-width: 68rem) {
+    /* Cột chữ thẳng mép logo, mục lục thẳng mép phải của thanh đầu trang. */
+    .columns { grid-template-columns: minmax(0, 56rem) 18rem; justify-content: space-between; }
+    /* Bài không có mục lục thì cột chữ nằm giữa. */
+    .columns.solo { grid-template-columns: minmax(0, 56rem); justify-content: center; }
+    details { display: none; }
+    .toc { display: block; font-size: 0.9375rem; }
+    .toc nav { position: sticky; top: calc(var(--header) + 2.5rem); max-height: calc(100dvh - var(--header) - 4rem); overflow-y: auto; }
+    .toc p { margin-bottom: 0.75rem; font: 600 1.125rem var(--font-display); }
+  }
+</style>

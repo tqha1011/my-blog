@@ -1,0 +1,16 @@
+---
+import { Icon as AstroIcon } from 'astro-icon/components';
+
+export interface Props {
+  /** Tên trong bộ Lucide. */
+  name: string;
+  class?: string;
+}
+const { name, class: className, ...rest } = Astro.props;
+---
+
+{/*
+  Luôn vẽ thẳng SVG vào trang. Chế độ <symbol>/<use> mặc định của astro-icon chỉ định nghĩa hình ở
+  lần dùng đầu tiên, nên icon nào đứng sau một lần dùng inline sẽ bị trống.
+*/}
+<AstroIcon name={`lucide:${name}`} class:list={['icon', className]} aria-hidden="true" is:inline {...rest} />

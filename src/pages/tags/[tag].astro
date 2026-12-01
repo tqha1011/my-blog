@@ -1,0 +1,30 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import PostCard from '../../components/PostCard.astro';
+import TopicNav from '../../components/TopicNav.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts } from '../../utils/content.ts';
+import { collectTags } from '../../utils/posts.ts';
+
+export async function getStaticPaths() {
+  const tags = collectTags(await getPosts());
+  return tags.map((group) => ({ params: { tag: group.slug }, props: { group } }));
+}
+
+const { group } = Astro.props;
+---
+
+<BaseLayout title={group.label} description={`Các bài viết về ${group.label}.`}>
+  <PageHeader title={group.label} lead={`${group.posts.length} bài viết về chủ đề này.`}>
+    <TopicNav current={group.slug} />
+  </PageHeader>
+  <div class="wrap list">
+    <ul class="grid">
+      {group.posts.map((post, index) => <li><PostCard post={post} eager={index < 3} /></li>)}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .list { padding-block: 2rem 3.5rem; }
+</style>

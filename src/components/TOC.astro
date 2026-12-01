@@ -1,0 +1,59 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+export interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+---
+
+<ol data-toc>
+  {headings.map((heading) => (
+    <li class:list={{ nested: heading.depth > 2 }}>
+      <a href={`#${heading.slug}`}>{heading.text}</a>
+    </li>
+  ))}
+</ol>
+
+<script>
+  // Tô sáng mục đang đọc.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc] a')];
+  const ids = [...new Set(links.map((link) => decodeURIComponent(link.hash.slice(1))))];
+  const headings = ids.flatMap((id) => document.getElementById(id) ?? []);
+  let queued = false;
+
+  function update() {
+    queued = false;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const passed = headings.filter((h) => h.getBoundingClientRect().top < 140);
+    const current = (atEnd ? headings.at(-1) : passed.at(-1)) ?? headings[0];
+    for (const link of links) {
+      if (decodeURIComponent(link.hash.slice(1)) === current?.id) {
+        link.setAttribute('aria-current', 'true');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  if (headings.length) {
+    addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>
+
+<style>
+  ol { margin: 0; padding: 0; border-left: 2px solid var(--line); list-style: none; line-height: 1.55; }
+  a { display: block; margin-left: -2px; padding: 0.4rem 0 0.4rem 1rem; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; }
+  .nested a { padding-left: 2rem; }
+  a:hover { color: var(--accent); }
+  a[aria-current] { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+</style>

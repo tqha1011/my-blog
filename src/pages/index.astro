@@ -1,0 +1,161 @@
+---
+import { getCollection } from 'astro:content';
+import Cover from '../components/Cover.astro';
+import Icon from '../components/Icon.astro';
+import PostCard from '../components/PostCard.astro';
+import ProjectList from '../components/ProjectList.astro';
+import TagList from '../components/TagList.astro';
+import TechGrid from '../components/TechGrid.astro';
+import { SITE } from '../consts.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../utils/content.ts';
+import { collectTags, formatDate } from '../utils/posts.ts';
+import { readingMinutes } from '../utils/readingTime.ts';
+
+const posts = await getPosts();
+const [latest, ...rest] = posts;
+const topics = collectTags(posts);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout>
+  <h1 class="visually-hidden">{SITE.title}: {SITE.description}</h1>
+
+  <section class="lead on-brand" aria-label="Bài mới nhất">
+    {latest ? (
+      <div class="wrap">
+        <div class="text">
+          <TagList tags={latest.data.tags} />
+          <h2><a href={`/blog/${latest.id}/`}>{latest.data.title}</a></h2>
+          <p class="desc">{latest.data.description}</p>
+          <p class="meta">
+            <span><Icon name="calendar" />
+              <time datetime={latest.data.pubDate.toISOString().slice(0, 10)}>{formatDate(latest.data.pubDate)}</time>
+            </span>
+            <span><Icon name="clock" />{readingMinutes(latest.body ?? '')} phút đọc</span>
+          </p>
+          <a class="button" href={`/blog/${latest.id}/`}>
+            Đọc bài này<span class="visually-hidden">: {latest.data.title}</span>
+            <Icon name="arrow-right" />
+          </a>
+        </div>
+        {/* Liên kết trùng với tiêu đề nên ẩn khỏi bàn phím và trình đọc màn hình. */}
+        <a class="art" href={`/blog/${latest.id}/`} tabindex="-1" aria-hidden="true">
+          <Cover seed={latest.id} image={latest.data.cover} width={1400} eager priority />
+        </a>
+      </div>
+    ) : (
+      <div class="wrap">
+        <div class="text">
+          <h2>Chưa có bài viết nào</h2>
+          <p class="desc">Thêm một file vào <code>src/content/blog/</code> để bắt đầu.</p>
+        </div>
+      </div>
+    )}
+  </section>
+
+  <div class="wrap body">
+    <section class="posts" aria-labelledby="more-posts">
+      <div class="section-head">
+        <h2 id="more-posts">Bài viết khác</h2>
+        <a class="more" href="/blog/">Tất cả bài viết<Icon name="arrow-right" /></a>
+      </div>
+      {rest.length > 0 ? (
+        <ul>
+          {rest.slice(0, 6).map((post, index) => <li><PostCard post={post} layout="row" heading="h3" eager={index === 0} /></li>)}
+        </ul>
+      ) : (
+        <p class="empty">Bài tiếp theo sẽ hiện ở đây.</p>
+      )}
+    </section>
+
+    <aside>
+      {topics.length > 0 && (
+        <section aria-labelledby="topics">
+          <div class="section-head"><h2 id="topics">Chủ đề</h2></div>
+          <ul class="topics">
+            {topics.slice(0, 8).map((topic) => (
+              <li>
+                <a href={`/tags/${topic.slug}/`}>
+                  <span>{topic.label}</span><small>{topic.posts.length} bài</small>
+                  <Icon name="arrow-right" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section aria-labelledby="tech">
+        <div class="section-head">
+          <h2 id="tech">Công nghệ</h2>
+          <a class="more" href="/about/">Về người viết<Icon name="arrow-right" /></a>
+        </div>
+        <TechGrid />
+      </section>
+    </aside>
+  </div>
+
+  {projects.length > 0 && (
+    <section class="projects" aria-labelledby="projects">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="projects">Dự án</h2>
+          <a class="more" href="/projects/">Tất cả dự án<Icon name="arrow-right" /></a>
+        </div>
+        <ProjectList projects={projects.slice(0, 3)} heading="h3" />
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .lead { padding-block: clamp(1.5rem, 2.8vw, 2.5rem); }
+  .lead .wrap { display: grid; gap: 2.5rem; align-items: center; }
+  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.875rem; }
+  .lead h2 { font-size: clamp(1.875rem, 1.3rem + 1.9vw, 2.75rem); letter-spacing: -0.015em; line-height: 1.25; }
+  .lead h2 a { text-decoration-color: transparent; text-decoration-thickness: 3px; }
+  .lead h2 a:hover { text-decoration-color: var(--brand-bright); }
+  .desc { max-width: 34rem; color: var(--on-brand-muted); font-size: 1.0625rem; }
+  .art { order: -1; display: block; }
+
+  .body { display: grid; gap: 3rem; padding-block: clamp(1.75rem, 3vw, 2.5rem); }
+  .body > * { min-width: 0; }
+  .posts ul { margin: 0; padding: 0; list-style: none; }
+  .posts li { padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
+  .empty { padding-block: 2rem; color: var(--muted); }
+  aside { display: grid; gap: 2.25rem; align-content: start; }
+  aside .section-head { margin-bottom: 1rem; }
+  .topics { margin: 0; padding: 0; list-style: none; }
+  .topics li { border-bottom: 1px solid var(--line); }
+  .topics a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.25rem;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .topics span { flex: 1; min-width: 0; }
+  .topics small { color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
+  .topics a:hover { color: var(--accent); }
+
+  .projects { padding-block: clamp(2rem, 4vw, 3rem); background: var(--wash); }
+  .projects .section-head { margin-bottom: 1.5rem; }
+
+  @media (min-width: 62rem) {
+    .lead .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
+    .art :global(.cover) { aspect-ratio: 16 / 9; }
+    .art { order: 0; }
+    .body { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 5rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .art { overflow: hidden; }
+    .art :global(.cover > *) { transition: scale 0.5s var(--ease); }
+    .art:hover :global(.cover > *) { scale: 1.03; }
+    .topics .icon { transition: translate 0.2s var(--ease); }
+    .topics a:hover .icon { translate: 4px 0; }
+    .lead h2 a { transition: text-decoration-color 0.2s; }
+  }
+</style>

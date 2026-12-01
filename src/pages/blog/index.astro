@@ -1,0 +1,28 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import PostCard from '../../components/PostCard.astro';
+import TopicNav from '../../components/TopicNav.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts } from '../../utils/content.ts';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title="Bài viết" description="Toàn bộ bài viết, mới nhất ở trên cùng.">
+  <PageHeader title="Bài viết" lead={`${posts.length} bài, mới nhất ở trên cùng.`}>
+    <TopicNav />
+  </PageHeader>
+  <div class="wrap list">
+    {posts.length > 0 ? (
+      <ul class="grid">
+        {posts.map((post, index) => <li><PostCard post={post} eager={index < 3} /></li>)}
+      </ul>
+    ) : (
+      <p>Chưa có bài nào. Thêm một file vào <code>src/content/blog/</code> để bắt đầu.</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .list { padding-block: 2rem 3.5rem; }
+</style>

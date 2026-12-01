@@ -1,0 +1,68 @@
+---
+import {
+  siDjango, siDocker, siFastapi, siGit, siLinux, siMysql, siNextdotjs, siNodedotjs,
+  siOpenjdk, siPostgresql, siPython, siReact, siSpring, siTypescript,
+} from 'simple-icons';
+import { readableLogoColor } from '../utils/logo.ts';
+
+// Xoá hoặc thêm dòng ở đây để đổi danh sách công nghệ.
+const TECH = [
+  [siTypescript, 'TypeScript'],
+  [siReact, 'React'],
+  [siNextdotjs, 'Next.js'],
+  [siNodedotjs, 'Node.js'],
+  [siOpenjdk, 'Java'],
+  [siSpring, 'Spring'],
+  [siPostgresql, 'PostgreSQL'],
+  [siMysql, 'MySQL'],
+  [siPython, 'Python'],
+  [siFastapi, 'FastAPI'],
+  [siDjango, 'Django'],
+  [siLinux, 'Linux'],
+  [siDocker, 'Docker'],
+  [siGit, 'Git'],
+] as const;
+---
+
+<ul>
+  {TECH.map(([logo, name]) => (
+    <li
+      style={`--dark:${readableLogoColor(logo.hex, '#151310')};--light:${readableLogoColor(logo.hex, '#f4f3ef')}`}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logo.path} /></svg>
+      <span>{name}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* Flex để hàng cuối giãn kín, không để ô trống. */
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex: 1 0 5.5rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.1rem 0.25rem 0.8rem;
+    background: var(--wash);
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  /* Để yên thì một màu cho đỡ rối; rê chuột vào mới hiện màu thương hiệu. */
+  svg { width: 1.75rem; height: 1.75rem; fill: var(--muted); color: var(--ink); }
+  li:hover { color: var(--ink); }
+  li:hover svg { fill: var(--light); }
+  :global([data-theme='dark']) li:hover svg { fill: var(--dark); }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { transition: translate 0.2s var(--ease), fill 0.2s; }
+    li:hover svg { translate: 0 -3px; }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+import Cover from '../components/Cover.astro';
+import Icon from '../components/Icon.astro';
+import PostCard from '../components/PostCard.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../utils/content.ts';
+
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<BaseLayout title="Không tìm thấy trang">
+  <section class="missing on-brand">
+    <div class="wrap">
+      <div class="text">
+        <p class="code" aria-hidden="true">404</p>
+        <h1>Không tìm thấy trang này</h1>
+        <p class="hint">Đường dẫn có thể đã đổi. Hãy mở danh sách bài hoặc tìm theo từ khoá.</p>
+        <div class="actions">
+          <a class="button" href="/blog/"><Icon name="book-open" />Xem danh sách bài viết</a>
+          <button type="button" class="button ghost" data-search-open><Icon name="search" />Tìm kiếm</button>
+        </div>
+      </div>
+      <Cover class="art" seed="404" columns={6} rows={5} />
+    </div>
+  </section>
+  {posts.length > 0 && (
+    <section class="wrap latest" aria-labelledby="latest">
+      <div class="section-head"><h2 id="latest">Bài mới nhất</h2></div>
+      <ul class="grid">
+        {posts.map((post) => <li><PostCard post={post} heading="h3" /></li>)}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .missing { padding-block: clamp(2rem, 4vw, 3rem); }
+  .missing .wrap { display: grid; gap: 3rem; align-items: center; }
+  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+  .code { color: var(--brand-bright); font: 600 clamp(4rem, 9vw, 7rem)/1 var(--font-mono); letter-spacing: -0.04em; }
+  .hint { color: var(--on-brand-muted); font-size: 1.125rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .missing :global(.art) { display: none; outline: 1px solid var(--brand-mid); }
+  .latest { display: grid; gap: 1.5rem; padding-block: 2rem 3.5rem; }
+
+  @media (min-width: 62rem) {
+    .missing .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); }
+    .missing :global(.art) { display: block; }
+  }
+</style>

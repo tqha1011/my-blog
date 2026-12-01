@@ -1,0 +1,256 @@
+---
+import { SITE } from '../consts.ts';
+import Icon from './Icon.astro';
+
+const commands = [
+  { id: 'home', label: 'Trang chủ', keywords: 'home', icon: 'house', href: '/' },
+  { id: 'blog', label: 'Tất cả bài viết', keywords: 'blog', icon: 'book-open', href: '/blog/' },
+  { id: 'tags', label: 'Chủ đề', keywords: 'tags', icon: 'tag', href: '/tags/' },
+  { id: 'archive', label: 'Lưu trữ theo năm', keywords: 'archive', icon: 'calendar', href: '/archive/' },
+  { id: 'projects', label: 'Dự án', keywords: 'projects', icon: 'folder', href: '/projects/' },
+  { id: 'about', label: 'Giới thiệu', keywords: 'about', icon: 'user', href: '/about/' },
+  { id: 'rss', label: 'Theo dõi qua RSS', keywords: 'feed', icon: 'rss', href: '/rss.xml' },
+  { id: 'theme', label: 'Đổi giao diện sáng hoặc tối', keywords: 'theme dark light', icon: 'sun' },
+  ...(SITE.github
+    ? [{ id: 'github', label: 'Mở GitHub', keywords: 'code', icon: 'code', href: SITE.github }]
+    : []),
+];
+const icons = [...new Set([...commands.map((c) => c.icon), 'file-text'])];
+---
+
+<dialog id="palette" aria-label="Tìm bài viết" data-commands={JSON.stringify(commands)}>
+  <div class="bar">
+    <Icon name="search" />
+    <input
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="palette-list"
+      aria-autocomplete="list"
+      aria-label="Tìm bài viết"
+      placeholder="Tìm trong tất cả bài viết"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <form method="dialog"><button class="close">Đóng</button></form>
+  </div>
+  <p class="status" role="status"></p>
+  <ul id="palette-list" role="listbox" aria-label="Kết quả"></ul>
+  <template>
+    {icons.map((name) => (
+      <span data-icon={name}>
+        <Icon name={name} />
+      </span>
+    ))}
+  </template>
+</dialog>
+
+<script>
+  import { filterCommands, type Command } from '../utils/commands.ts';
+
+  interface Item extends Command {
+    icon: string;
+    href?: string;
+    /** HTML do Pagefind tạo (đã escape, chỉ thêm <mark>). */
+    excerpt?: string;
+  }
+  interface ResultData {
+    url: string;
+    excerpt: string;
+    meta: { title?: string };
+  }
+  interface Pagefind {
+    debouncedSearch(
+      query: string,
+    ): Promise<{ results: { data(): Promise<ResultData> }[] } | null>;
+  }
+
+  const LIMIT = 6;
+  const dialog = document.getElementById('palette') as HTMLDialogElement;
+  const input = dialog.querySelector('input')!;
+  const status = dialog.querySelector('.status')!;
+  const list = dialog.querySelector('ul')!;
+  const templates = dialog.querySelector('template')!.content;
+  const commands: Item[] = JSON.parse(dialog.dataset.commands!);
+  let items: Item[] = [];
+  let selected = 0;
+  let engine: Promise<Pagefind> | undefined;
+
+  // Chỉ mục được tạo lúc build nên chỉ tải khi người đọc mở bảng này.
+  function load() {
+    const url = '/pagefind/pagefind.js';
+    engine ??= import(/* @vite-ignore */ url).catch((error) => {
+      engine = undefined;
+      throw error;
+    }) as Promise<Pagefind>;
+    return engine;
+  }
+
+  function open() {
+    if (dialog.open) return;
+    input.value = '';
+    status.textContent = '';
+    items = [];
+    show(commands);
+    dialog.showModal();
+    input.focus();
+    load().catch(showError);
+  }
+
+  function showError() {
+    status.textContent = import.meta.env.DEV
+      ? 'Chưa có chỉ mục tìm kiếm. Chạy pnpm build một lần rồi tải lại trang.'
+      : 'Không tải được chỉ mục tìm kiếm. Bạn vẫn mở được các trang bên dưới.';
+  }
+
+  function show(next: Item[]) {
+    // Kết quả bài đến sau: giữ nguyên mục đang chọn để Enter không chạy nhầm.
+    const chosen = items[selected]?.id;
+    items = next;
+    list.replaceChildren(
+      ...items.map((item, index) => {
+        const option = document.createElement('li');
+        option.id = `palette-option-${index}`;
+        option.setAttribute('role', 'option');
+        const icon = templates.querySelector(`[data-icon="${CSS.escape(item.icon)}"] svg`);
+        const body = document.createElement('div');
+        const label = document.createElement('span');
+        label.textContent = item.label;
+        body.append(label);
+        if (item.excerpt) {
+          const excerpt = document.createElement('p');
+          excerpt.innerHTML = item.excerpt;
+          body.append(excerpt);
+        }
+        option.append(icon ? icon.cloneNode(true) : '', body);
+        option.addEventListener('pointermove', () => select(index));
+        option.addEventListener('click', () => run(item));
+        return option;
+      }),
+    );
+    select(Math.max(0, items.findIndex((item) => item.id === chosen)));
+  }
+
+  function select(index: number) {
+    selected = items.length ? (index + items.length) % items.length : 0;
+    [...list.children].forEach((option, i) =>
+      option.setAttribute('aria-selected', String(i === selected)),
+    );
+    const active = list.children[selected];
+    if (active) {
+      input.setAttribute('aria-activedescendant', active.id);
+      active.scrollIntoView({ block: 'nearest' });
+    } else input.removeAttribute('aria-activedescendant');
+  }
+
+  function run(item: Item) {
+    dialog.close();
+    if (item.href) location.assign(item.href);
+    else if (item.id === 'theme') document.getElementById('theme-toggle')?.click();
+  }
+
+  async function search() {
+    const query = input.value.trim();
+    const matched = filterCommands(commands, query);
+    status.textContent = '';
+    items = [];
+    show(matched);
+    if (!query) return;
+    try {
+      const found = await (await load()).debouncedSearch(query);
+      if (!found) return; // Đã có lượt gõ mới hơn.
+      const data = await Promise.all(found.results.slice(0, LIMIT).map((r) => r.data()));
+      if (query !== input.value.trim()) return;
+      const posts = data.map((result) => ({
+        id: result.url,
+        label: result.meta.title ?? result.url,
+        icon: 'file-text',
+        href: result.url,
+        excerpt: result.excerpt,
+      }));
+      // Lệnh khớp đứng trước và không bị đẩy đi khi kết quả bài hiện ra.
+      show([...matched, ...posts]);
+      const total = found.results.length;
+      status.textContent = !total
+        ? matched.length
+          ? 'Không có bài nào khớp.'
+          : `Không tìm thấy gì cho “${query}”. Thử từ khoá ngắn hơn.`
+        : total > LIMIT
+          ? `${total} bài khớp, đang hiện ${LIMIT} bài đầu.`
+          : `${total} bài khớp.`;
+    } catch {
+      showError();
+    }
+  }
+
+  input.addEventListener('input', search);
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing) return; // Đang gõ tiếng Việt bằng bộ gõ.
+    if (event.key === 'ArrowDown') select(selected + 1);
+    else if (event.key === 'ArrowUp') select(selected - 1);
+    else if (event.key === 'Enter' && items[selected]) run(items[selected]);
+    else return;
+    event.preventDefault();
+  });
+  // Bấm ra ngoài hộp thoại thì đóng.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  for (const button of document.querySelectorAll('[data-search-open]')) {
+    button.addEventListener('click', open);
+  }
+  document.addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement;
+    const typing = target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+    const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+    if (shortcut || (event.key === '/' && !typing)) {
+      event.preventDefault();
+      open();
+    }
+  });
+</script>
+
+<style>
+  dialog {
+    width: min(44rem, calc(100vw - 2rem));
+    max-height: min(36rem, calc(100dvh - 6rem));
+    margin-top: 5rem;
+    padding: 0;
+    border: 0;
+    border-top: 4px solid var(--accent);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 1.5rem 3.5rem rgb(10 8 4 / 35%);
+    overscroll-behavior: contain;
+  }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: rgb(10 8 4 / 60%); }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.35rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 1rem 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 1.0625rem var(--font);
+    outline: 0;
+  }
+  .bar:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
+  .close { min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--muted); font-size: 0.875rem; cursor: pointer; }
+  .status { padding: 0.75rem 1.25rem 0; color: var(--muted); font-size: 0.875rem; }
+  .status:empty { display: none; }
+  ul { margin: 0; padding: 0.5rem 0; overflow-y: auto; list-style: none; }
+  ul :global(li) { display: flex; gap: 0.9rem; padding: 0.7rem 1.25rem; cursor: pointer; }
+  ul :global(li[aria-selected='true']) { background: var(--accent-soft); color: var(--accent); }
+  ul :global(li > svg) { margin-top: 0.15rem; }
+  ul :global(div) { min-width: 0; font-weight: 500; }
+  ul :global(p) { color: var(--muted); font-size: 0.875rem; font-weight: 400; line-height: 1.65; }
+  ul :global(mark) { background: var(--brand-bright); color: var(--on-bright); }
+</style>

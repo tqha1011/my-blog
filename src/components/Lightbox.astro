@@ -1,0 +1,71 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog class="lightbox" aria-label="Ảnh phóng to">
+  <form method="dialog">
+    <button>
+      <Icon name="x" />Đóng
+    </button>
+  </form>
+  <img alt="" />
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  const large = dialog?.querySelector('img');
+
+  if (dialog && large) {
+    for (const image of document.querySelectorAll<HTMLImageElement>('[data-zoom] img')) {
+      // Ảnh nằm trong liên kết thì để liên kết làm việc của nó.
+      if (image.closest('a')) continue;
+      image.tabIndex = 0;
+      image.setAttribute('role', 'button');
+      image.setAttribute('aria-label', `Phóng to ảnh: ${image.alt || 'không có mô tả'}`);
+      const open = () => {
+        // Lấy bản lớn nhất trong các cỡ đã tạo.
+        const largest = image.srcset.split(',').at(-1)?.trim().split(' ')[0];
+        large.src = largest || image.currentSrc || image.src;
+        large.alt = image.alt;
+        dialog.showModal();
+      };
+      image.addEventListener('click', open);
+      image.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        open();
+      });
+    }
+    // Bấm vào đâu cũng đóng.
+    dialog.addEventListener('click', () => dialog.close());
+  }
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 4.5rem 1rem 1rem;
+    border: 0;
+    background: color-mix(in srgb, var(--paper) 97%, transparent);
+    cursor: zoom-out;
+  }
+  img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  form { position: absolute; top: 0.75rem; right: 1rem; }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font: 0.875rem var(--font);
+    cursor: pointer;
+  }
+  button :global(svg) { width: 1rem; height: 1rem; }
+</style>

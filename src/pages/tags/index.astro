@@ -1,0 +1,39 @@
+---
+import Cover from '../../components/Cover.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts } from '../../utils/content.ts';
+import { collectTags } from '../../utils/posts.ts';
+
+const topics = collectTags(await getPosts());
+---
+
+<BaseLayout title="Chủ đề" description="Các chủ đề được viết trên blog.">
+  <PageHeader title="Chủ đề" lead="Chọn một chủ đề để xem các bài liên quan." />
+  <div class="wrap list">
+    <ul class="grid">
+      {topics.map((topic) => (
+        <li>
+          <Cover seed={`chu-de-${topic.slug}`} columns={10} rows={3} />
+          <div class="head">
+            <h2><a href={`/tags/${topic.slug}/`}>{topic.label}</a></h2>
+            <span>{topic.posts.length} bài</span>
+          </div>
+          <p>Mới nhất: {topic.posts[0].data.title}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .list { padding-block: 2rem 3.5rem; }
+  li { position: relative; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+  h2 { font-size: 1.5rem; }
+  a { color: var(--ink); text-decoration-color: transparent; text-decoration-thickness: 2px; }
+  a::after { content: ''; position: absolute; inset: 0; }
+  li:hover a { color: var(--accent); text-decoration-color: currentColor; }
+  span { flex: none; color: var(--muted); font-size: 0.875rem; }
+  p { margin-top: 0.35rem; color: var(--muted); font-size: 0.9375rem; }
+</style>

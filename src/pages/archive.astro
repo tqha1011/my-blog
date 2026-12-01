@@ -1,0 +1,65 @@
+---
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../utils/content.ts';
+import { formatShortDate, groupByYear } from '../utils/posts.ts';
+
+const years = groupByYear(await getPosts());
+---
+
+<BaseLayout title="Lưu trữ" description="Toàn bộ bài viết xếp theo năm.">
+  <PageHeader title="Lưu trữ" lead="Toàn bộ bài viết xếp theo năm." />
+  <div class="wrap list">
+    {years.map(([year, posts]) => (
+      <section aria-labelledby={`year-${year}`}>
+        <h2 id={`year-${year}`}>{year}</h2>
+        <ol>
+          {posts.map(({ id, data }) => (
+            <li>
+              <time datetime={data.pubDate.toISOString().slice(0, 10)}>{formatShortDate(data.pubDate)}</time>
+              <h3><a href={`/blog/${id}/`}>{data.title}</a></h3>
+              <Icon name="arrow-right" />
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .list { padding-block: 2rem 3.5rem; }
+  section { display: grid; gap: 1rem 3rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+  section + section { margin-top: 3.5rem; }
+  h2 { font-size: 2.5rem; font-variant-numeric: tabular-nums; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1.5rem;
+    align-items: center;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  time { grid-column: 1 / -1; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 1.35rem; font-weight: 600; }
+  a { color: var(--ink); text-decoration: none; }
+  a::after { content: ''; position: absolute; inset: 0; }
+  li:hover a,
+  li:hover :global(.icon) { color: var(--accent); }
+
+  @media (min-width: 46rem) {
+    li { grid-template-columns: 7.5rem minmax(0, 1fr) auto; }
+    time { grid-column: auto; }
+  }
+  @media (min-width: 62rem) {
+    section { grid-template-columns: 14rem minmax(0, 1fr); }
+    h2 { position: sticky; top: calc(var(--header) + 1rem); align-self: start; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    li :global(.icon) { transition: translate 0.2s var(--ease); }
+    li:hover :global(.icon) { translate: 4px 0; }
+  }
+</style>

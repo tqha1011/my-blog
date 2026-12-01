@@ -1,0 +1,68 @@
+---
+import { GISCUS } from '../consts.ts';
+
+const configured = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+---
+
+{configured ? (
+  <section class="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Bình luận</h2>
+    <div
+      id="giscus"
+      data-repo={GISCUS.repo}
+      data-repo-id={GISCUS.repoId}
+      data-category={GISCUS.category}
+      data-category-id={GISCUS.categoryId}
+    />
+  </section>
+) : (
+  import.meta.env.DEV && (
+    <p class="comments">Bình luận đang ẩn. Điền thông tin Giscus trong <code>src/consts.ts</code> để bật.</p>
+  )
+)}
+
+<script>
+  const ORIGIN = 'https://giscus.app';
+  const host = document.getElementById('giscus');
+  const theme = () =>
+    document.documentElement.dataset.theme === 'dark' ? 'dark_dimmed' : 'light';
+
+  function syncTheme() {
+    host
+      ?.querySelector('iframe')
+      ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, ORIGIN);
+  }
+
+  if (host) {
+    const script = document.createElement('script');
+    script.src = `${ORIGIN}/client.js`;
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    Object.entries({
+      ...host.dataset,
+      mapping: 'pathname',
+      strict: '1',
+      reactionsEnabled: '1',
+      emitMetadata: '0',
+      inputPosition: 'top',
+      lang: 'vi',
+      loading: 'lazy',
+      theme: theme(),
+    }).forEach(([key, value]) => (script.dataset[key] = value));
+    host.append(script);
+
+    document.addEventListener('themechange', syncTheme);
+    // Khung tải chậm có thể lỡ lần đổi giao diện, nên đồng bộ lại ở tin nhắn đầu tiên.
+    let synced = false;
+    addEventListener('message', (event) => {
+      if (event.origin !== ORIGIN || synced) return;
+      synced = true;
+      syncTheme();
+    });
+  }
+</script>
+
+<style>
+  .comments { margin-top: 4rem; color: var(--muted); }
+  h2 { margin-bottom: 1.25rem; color: var(--ink); }
+</style>

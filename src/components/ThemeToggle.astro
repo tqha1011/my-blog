@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button type="button" class="theme-toggle" id="theme-toggle" title="Đổi giao diện sáng hoặc tối">
+  <span class="visually-hidden">Chuyển sang giao diện </span>
+  <span class="to-light"><Icon name="sun" /><span class="visually-hidden">sáng</span></span>
+  <span class="to-dark"><Icon name="moon" /><span class="visually-hidden">tối</span></span>
+</button>
+
+<script>
+  const root = document.documentElement;
+
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Trình duyệt chặn lưu trữ: vẫn đổi giao diện cho phiên này.
+    }
+    root.dataset.theme = next;
+    document.dispatchEvent(new CustomEvent('themechange'));
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on-brand);
+    cursor: pointer;
+  }
+  .theme-toggle:hover { background: var(--brand-mid); color: var(--brand-bright); }
+  .to-light { display: grid; }
+  .to-dark,
+  :global([data-theme='light']) .to-light { display: none; }
+  :global([data-theme='light']) .to-dark { display: grid; }
+  /* Không có JavaScript thì nút này vô dụng. */
+  :global(html:not([data-theme])) .theme-toggle { display: none; }
+</style>
