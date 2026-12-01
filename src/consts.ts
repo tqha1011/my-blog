@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://my-blog.pages.dev',
   title: '~/blog',
   description: 'Ghi chép về lập trình, viết bằng tiếng Việt.',
-  author: 'Tên của bạn',
+  author: 'Tran Quang Ha',
   lang: 'vi',
   /** Điền 'https://github.com/ten-ban' để hiện liên kết GitHub. */
   github: '',
