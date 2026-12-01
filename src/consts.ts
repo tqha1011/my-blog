@@ -7,7 +7,7 @@ export const SITE = {
   author: 'Tran Quang Ha',
   lang: 'vi',
   /** Điền 'https://github.com/ten-ban' để hiện liên kết GitHub. */
-  github: '',
+  github: 'https://github.com/tqha1011',
 };
 
 /** Liên kết hiện ở chân trang, ví dụ { label: 'GitHub', href: 'https://github.com/ten-ban' }. */
