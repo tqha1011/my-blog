@@ -1,0 +1,12 @@
+// Cấu hình cho `npx wrangler deploy` trên Cloudflare: chỉ phục vụ file tĩnh trong dist/.
+// Xoá file này thì wrangler tự cài adapter @astrojs/cloudflare và build sẽ lỗi.
+{
+  "$schema": "https://unpkg.com/wrangler@4.170.0/config-schema.json",
+  "name": "my-blog",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Đường dẫn không tồn tại sẽ hiện src/pages/404.astro.
+    "not_found_handling": "404-page"
+  }
+}

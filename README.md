@@ -94,12 +94,18 @@ Khối mã dùng [Expressive Code](https://expressive-code.com): `title="..."`, 
 
 Tạo repo **public** rồi đẩy code lên.
 
-### 2. Cloudflare Pages
+### 2. Cloudflare
 
-Trong Cloudflare dashboard: **Workers & Pages** → tạo dự án Pages từ repo GitHub.
+Trong Cloudflare dashboard: **Workers & Pages** → tạo ứng dụng từ repo GitHub.
 
 - Build command: `pnpm build`
-- Output directory: `dist`
+- Deploy command: `npx wrangler deploy`
+
+`wrangler.jsonc` bảo Cloudflare chỉ phục vụ file tĩnh trong `dist/`. Đừng xoá file này: thiếu nó,
+`wrangler` tự cài adapter `@astrojs/cloudflare` và build sẽ lỗi.
+
+`.node-version` chọn bản Node để build. Bản vừa phát hành có thể chưa có trên Cloudflare, nên đừng
+nâng ngay.
 
 Sau lần deploy đầu, sửa `SITE.url` trong `src/consts.ts` thành địa chỉ thật rồi push lại.
 Giá trị này được dùng cho canonical, RSS, sitemap và ảnh xem trước.
@@ -115,6 +121,6 @@ Khi `repoId` hoặc `categoryId` còn trống, phần bình luận được ẩn
 
 ### 4. Thống kê (Cloudflare Web Analytics)
 
-Tạo site trong **Web Analytics**, lấy token và đặt biến môi trường `PUBLIC_CF_BEACON_TOKEN`
-trong cài đặt dự án Pages, rồi deploy lại. Dùng cách này thì đừng bật thêm tuỳ chọn tự chèn
-beacon của Pages, kẻo lượt xem bị đếm hai lần.
+Tạo site trong **Web Analytics**, lấy token và đặt biến `PUBLIC_CF_BEACON_TOKEN` trong phần
+biến lúc **build** của dự án, rồi deploy lại. Dùng cách này thì đừng bật thêm tuỳ chọn để Cloudflare
+tự chèn beacon, kẻo lượt xem bị đếm hai lần.
