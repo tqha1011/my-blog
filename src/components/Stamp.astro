@@ -1,0 +1,92 @@
+---
+// Một bài viết là một con tem: ảnh bìa, chủ đề chính, ngày đăng và số phút đọc làm mệnh giá.
+import type { CollectionEntry } from 'astro:content';
+import { notchedPath, stampFrame, stampTransitionName } from '../utils/stamp.ts';
+import { readingMinutes } from '../utils/readingTime.ts';
+import Cover from './Cover.astro';
+
+export interface Props {
+  post: CollectionEntry<'blog'>;
+  /** Con tem nằm ở màn đầu thì tải ảnh ngay. */
+  eager?: boolean;
+  priority?: boolean;
+  /** Bay sang vị trí mới khi chuyển trang. Tắt nếu bài xuất hiện hai lần trên một trang. */
+  morph?: boolean;
+  class?: string;
+}
+const { post, eager = false, priority = false, morph = true, class: className } = Astro.props;
+const { id, data, body } = post;
+
+const WIDTH = 220;
+const HEIGHT = 280;
+const label = (data.tags[0] ?? 'Bài viết').toLocaleUpperCase('vi');
+const date = data.pubDate;
+const stamped = [date.getUTCDate(), date.getUTCMonth() + 1, date.getUTCFullYear()]
+  .map((part) => String(part).padStart(2, '0'))
+  .join('.');
+---
+
+<div
+  class:list={['stamp', className]}
+  data-frame={stampFrame(id)}
+  style={morph ? `view-transition-name:${stampTransitionName(id)}` : undefined}
+>
+  <svg class="frame" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+    <path d={notchedPath(WIDTH, HEIGHT, 6, 20)} />
+  </svg>
+  <div class="art">
+    <Cover seed={id} image={data.cover} columns={6} rows={6} width={480} eager={eager} priority={priority} />
+  </div>
+  <p class="caption" aria-hidden="true">
+    <span class="label">{label}</span>
+    <span class="date">{stamped}</span>
+    <span class="value"><b>{readingMinutes(body ?? '')}</b><i>phút</i></span>
+  </p>
+</div>
+
+<style>
+  .stamp {
+    --frame: var(--stamp-blue);
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    aspect-ratio: 220 / 280;
+    filter: drop-shadow(0 6px 0 var(--stamp-shadow));
+  }
+  .stamp[data-frame='red'] { --frame: var(--stamp-red); }
+  .stamp[data-frame='ink'] { --frame: var(--stamp-ink); }
+  .frame { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--stamp-paper); }
+  /* Ảnh vuông nằm trong khung màu; kích thước tính theo bề rộng con tem. */
+  .art {
+    position: absolute;
+    top: 5.71%;
+    left: 7.27%;
+    width: 85.45%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1.4cqw solid var(--frame);
+  }
+  .art :global(.cover) { height: 100%; }
+  .caption {
+    position: absolute;
+    inset: 76% 7.27% 3.5%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+    align-items: end;
+    margin: 0;
+    color: var(--stamp-ink);
+  }
+  .label {
+    grid-area: 1 / 1;
+    overflow: hidden;
+    font: 700 10cqw/1.1 var(--font-label);
+    letter-spacing: 0.04em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .date { grid-area: 2 / 1; color: var(--frame); font: 600 5.2cqw/1.3 var(--font-label); letter-spacing: 0.14em; }
+  .value { display: flex; flex-direction: column; grid-area: 1 / 2 / span 2; align-items: flex-end; line-height: 1; }
+  .value b { color: var(--frame); font: 400 19cqw/1 var(--font-slab); }
+  .value i { font: 600 4.6cqw/1.4 var(--font-label); font-style: normal; letter-spacing: 0.2em; text-transform: uppercase; }
+</style>

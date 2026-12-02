@@ -27,22 +27,27 @@ const topics = collectTags(posts);
 )}
 
 <style>
-  ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
   a {
     display: flex;
     align-items: center;
     gap: 0.6rem;
     min-height: 2.75rem;
     padding: 0 1rem;
-    border: 1px solid var(--line);
-    background: var(--paper);
+    border: 2px solid var(--ink);
+    background: var(--card);
     color: var(--ink);
-    font-size: 0.9375rem;
-    font-weight: 500;
+    font: 500 1rem var(--font-label);
+    letter-spacing: 0.08em;
     text-decoration: none;
+    text-transform: uppercase;
   }
-  span { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-  a:hover { border-color: var(--accent); color: var(--accent); }
-  a[aria-current] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-  a[aria-current] span { color: inherit; }
+  span { color: var(--red); font: 700 0.875rem var(--font-mono); font-variant-numeric: tabular-nums; }
+  a:hover { background: var(--sky); }
+  a[aria-current] { background: var(--yellow); box-shadow: 3px 3px 0 var(--shadow-ink); color: #1c2250; }
+  a[aria-current] span { color: #1c2250; }
+  @media (prefers-reduced-motion: no-preference) {
+    a { transition: background-color 0.2s, translate 0.25s var(--spring), box-shadow 0.25s var(--ease); }
+    a:hover { translate: 0 -2px; }
+  }
 </style>

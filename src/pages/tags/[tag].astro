@@ -19,9 +19,11 @@ const { group } = Astro.props;
     <TopicNav current={group.slug} />
   </PageHeader>
   <div class="wrap list">
-    <ul class="grid">
-      {group.posts.map((post, index) => <li><PostCard post={post} eager={index < 3} /></li>)}
-    </ul>
+    <div class="sheet">
+      <ul class="grid">
+        {group.posts.map((post, index) => <li><PostCard post={post} eager={index < 3} /></li>)}
+      </ul>
+    </div>
   </div>
 </BaseLayout>
 

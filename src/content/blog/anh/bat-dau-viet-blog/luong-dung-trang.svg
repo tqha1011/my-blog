@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="22" text-anchor="middle">
-  <rect width="960" height="300" fill="#f4f3ef"/>
-  <g fill="#ffffff" stroke="#775500" stroke-width="2">
+  <rect width="960" height="300" fill="#ebe4cd"/>
+  <g fill="#fffdf6" stroke="#2a4bb0" stroke-width="2">
     <rect x="40" y="100" width="220" height="100"/>
     <rect x="370" y="100" width="220" height="100"/>
     <rect x="700" y="40" width="220" height="90"/>
     <rect x="700" y="170" width="220" height="90"/>
   </g>
-  <g fill="none" stroke="#775500" stroke-width="3">
+  <g fill="none" stroke="#2a4bb0" stroke-width="3">
     <path d="M260 150h96"/>
     <path d="M590 150h50V85h46M640 150v65h46"/>
   </g>
-  <g fill="#775500">
+  <g fill="#2a4bb0">
     <path d="M370 150l-16-9v18zM700 85l-16-9v18zM700 215l-16-9v18z"/>
   </g>
-  <g fill="#12100b">
+  <g fill="#1c2250">
     <text x="150" y="146" font-weight="600">File bài viết</text>
-    <text x="150" y="176" font-size="18" fill="#56524a">.md hoặc .mdx</text>
+    <text x="150" y="176" font-size="18" fill="#4d5380">.md hoặc .mdx</text>
     <text x="480" y="146" font-weight="600">pnpm build</text>
-    <text x="480" y="176" font-size="18" fill="#56524a">Astro dựng trang</text>
+    <text x="480" y="176" font-size="18" fill="#4d5380">Astro dựng trang</text>
     <text x="810" y="80" font-weight="600">HTML tĩnh</text>
-    <text x="810" y="108" font-size="18" fill="#56524a">trong thư mục dist/</text>
+    <text x="810" y="108" font-size="18" fill="#4d5380">trong thư mục dist/</text>
     <text x="810" y="210" font-weight="600">Chỉ mục tìm kiếm</text>
-    <text x="810" y="238" font-size="18" fill="#56524a">do Pagefind tạo</text>
+    <text x="810" y="238" font-size="18" fill="#4d5380">do Pagefind tạo</text>
   </g>
 </svg>

@@ -1,0 +1,31 @@
+---
+// Cú đêm, linh vật của blog. Nét viền dày, màu phẳng, thỉnh thoảng nháy mắt.
+export interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class:list={['owl', className]} viewBox="0 0 64 64" aria-hidden="true">
+  <g stroke="var(--stamp-ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 18L10 4l14 8Q32 10 40 12L54 4l-2 14Q58 30 54 42Q48 60 32 60Q16 60 10 42Q6 30 12 18Z" fill="#f2c230" />
+    <circle cx="22" cy="28" r="9" fill="#fff" />
+    <circle cx="42" cy="28" r="9" fill="#fff" />
+    <circle class="eye" cx="23" cy="29" r="3.5" fill="var(--stamp-ink)" stroke="none" />
+    <circle class="eye" cx="41" cy="29" r="3.5" fill="var(--stamp-ink)" stroke="none" />
+    <path d="M28 36h8l-4 7Z" fill="var(--stamp-red)" stroke-width="2.5" />
+  </g>
+</svg>
+
+<style>
+  .owl { display: block; width: 100%; height: auto; overflow: visible; }
+  .eye { transform-box: fill-box; transform-origin: center; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .eye { animation: blink 6s ease-in-out infinite; }
+    @keyframes blink {
+      0%, 93%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.08); }
+    }
+  }
+</style>

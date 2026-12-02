@@ -30,16 +30,20 @@ import Icon from './Icon.astro';
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border: 0;
-    background: none;
-    color: var(--on-brand);
+    border: 2px solid var(--ink);
+    background: var(--card);
+    color: var(--ink);
     cursor: pointer;
   }
-  .theme-toggle:hover { background: var(--brand-mid); color: var(--brand-bright); }
+  .theme-toggle:hover { background: var(--yellow); color: #1c2250; }
   .to-light { display: grid; }
   .to-dark,
   :global([data-theme='light']) .to-light { display: none; }
   :global([data-theme='light']) .to-dark { display: grid; }
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-toggle { transition: background-color 0.2s, rotate 0.25s var(--spring); }
+    .theme-toggle:hover { rotate: -6deg; }
+  }
   /* Không có JavaScript thì nút này vô dụng. */
   :global(html:not([data-theme])) .theme-toggle { display: none; }
 </style>

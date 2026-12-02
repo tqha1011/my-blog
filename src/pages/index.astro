@@ -1,102 +1,117 @@
 ---
 import { getCollection } from 'astro:content';
-import Cover from '../components/Cover.astro';
 import Icon from '../components/Icon.astro';
+import Owl from '../components/Owl.astro';
 import PostCard from '../components/PostCard.astro';
+import Postmark from '../components/Postmark.astro';
 import ProjectList from '../components/ProjectList.astro';
-import TagList from '../components/TagList.astro';
+import Stamp from '../components/Stamp.astro';
 import TechGrid from '../components/TechGrid.astro';
 import { SITE } from '../consts.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts } from '../utils/content.ts';
-import { collectTags, formatDate } from '../utils/posts.ts';
-import { readingMinutes } from '../utils/readingTime.ts';
+import { collectTags } from '../utils/posts.ts';
 
 const posts = await getPosts();
 const [latest, ...rest] = posts;
 const topics = collectTags(posts);
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+// Số thư = số bài đã đăng. Dòng giới thiệu lấy chủ đề thật, nên tự cập nhật khi có bài mới.
+const issue = String(posts.length).padStart(2, '0');
+const intro = ['Mỗi bài là một lá thư nhỏ về thứ mình vừa học xong.'];
+if (topics.length > 0) intro.push(`Đang viết về ${topics.slice(0, 4).map((topic) => topic.label).join(', ')}.`);
 ---
 
 <BaseLayout>
-  <h1 class="visually-hidden">{SITE.title}: {SITE.description}</h1>
-
-  <section class="lead on-brand" aria-label="Bài mới nhất">
-    {latest ? (
-      <div class="wrap">
-        <div class="text">
-          <TagList tags={latest.data.tags} />
-          <h2><a href={`/blog/${latest.id}/`}>{latest.data.title}</a></h2>
-          <p class="desc">{latest.data.description}</p>
-          <p class="meta">
-            <span><Icon name="calendar" />
-              <time datetime={latest.data.pubDate.toISOString().slice(0, 10)}>{formatDate(latest.data.pubDate)}</time>
-            </span>
-            <span><Icon name="clock" />{readingMinutes(latest.body ?? '')} phút đọc</span>
-          </p>
-          <a class="button" href={`/blog/${latest.id}/`}>
-            Đọc bài này<span class="visually-hidden">: {latest.data.title}</span>
-            <Icon name="arrow-right" />
-          </a>
-        </div>
-        {/* Liên kết trùng với tiêu đề nên ẩn khỏi bàn phím và trình đọc màn hình. */}
-        <a class="art" href={`/blog/${latest.id}/`} tabindex="-1" aria-hidden="true">
-          <Cover seed={latest.id} image={latest.data.cover} width={1400} eager priority />
-        </a>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="intro">
+      <p class="eyebrow">Thư gửi từ cú đêm · Số {issue}</p>
+      <h1 id="hero-title" class="display">{SITE.description}</h1>
+      <p class="lead">{intro.join(' ')}</p>
+      <div class="cta">
+        {latest && (
+          <a class="button" href={`/blog/${latest.id}/`}>Đọc thư mới nhất<Icon name="arrow-right" /></a>
+        )}
+        <a class="button ghost" href="/tags/">Xem theo chủ đề</a>
       </div>
-    ) : (
-      <div class="wrap">
-        <div class="text">
-          <h2>Chưa có bài viết nào</h2>
-          <p class="desc">Thêm một file vào <code>src/content/blog/</code> để bắt đầu.</p>
-        </div>
+      {!latest && <p class="empty">Thêm một file vào <code>src/content/blog/</code> để bắt đầu.</p>}
+    </div>
+
+    {latest && (
+      <div class="mail" data-tilt>
+        <a class="stamp-link" href={`/blog/${latest.id}/`} aria-label={`Đọc bài mới nhất: ${latest.data.title}`}>
+          <Stamp post={latest} eager priority />
+        </a>
+        <Postmark class="pm" date={latest.data.pubDate} id="hero" />
+        <span class="rubber" aria-hidden="true">BÀI MỚI</span>
+        <p class="now">
+          <span>Bài mới nhất</span>
+          <a href={`/blog/${latest.id}/`}>{latest.data.title}</a>
+        </p>
       </div>
     )}
   </section>
 
-  <div class="wrap body">
-    <section class="posts" aria-labelledby="more-posts">
-      <div class="section-head">
-        <h2 id="more-posts">Bài viết khác</h2>
-        <a class="more" href="/blog/">Tất cả bài viết<Icon name="arrow-right" /></a>
-      </div>
+  <section class="wrap recent" aria-labelledby="recent" data-reveal>
+    <div class="head">
+      <h2 id="recent">Tờ tem gần đây</h2>
+      <span>Mệnh giá = số phút đọc</span>
+    </div>
+    <div class="sheet">
       {rest.length > 0 ? (
-        <ul>
-          {rest.slice(0, 6).map((post, index) => <li><PostCard post={post} layout="row" heading="h3" eager={index === 0} /></li>)}
+        <ul class="grid">
+          {rest.slice(0, 6).map((post, index) => (
+            <li data-reveal style={`--delay:${index * 0.13}s`}><PostCard post={post} heading="h3" eager={index < 3} /></li>
+          ))}
         </ul>
       ) : (
         <p class="empty">Bài tiếp theo sẽ hiện ở đây.</p>
       )}
-    </section>
+      <div class="foot">
+        <span>Tổng cộng {posts.length} bài</span>
+        <a class="more" href="/blog/">Tất cả bài viết<Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
 
-    <aside>
+  <div class="wrap lower">
+    <div class="left">
       {topics.length > 0 && (
-        <section aria-labelledby="topics">
-          <div class="section-head"><h2 id="topics">Chủ đề</h2></div>
-          <ul class="topics">
+        <section aria-labelledby="topics" data-reveal>
+          <div class="section-head"><h2 id="topics">Nhãn chủ đề</h2></div>
+          <ul class="parcels">
             {topics.slice(0, 8).map((topic) => (
-              <li>
-                <a href={`/tags/${topic.slug}/`}>
-                  <span>{topic.label}</span><small>{topic.posts.length} bài</small>
-                  <Icon name="arrow-right" />
-                </a>
-              </li>
+              <li><a href={`/tags/${topic.slug}/`}>{topic.label}<small>{topic.posts.length}</small></a></li>
             ))}
           </ul>
         </section>
       )}
-      <section aria-labelledby="tech">
+      <section aria-labelledby="tech" data-reveal>
         <div class="section-head">
           <h2 id="tech">Công nghệ</h2>
           <a class="more" href="/about/">Về người viết<Icon name="arrow-right" /></a>
         </div>
         <TechGrid />
       </section>
+    </div>
+
+    <aside class="envelope" data-reveal style="--delay:0.14s" aria-labelledby="rss-title">
+      <div class="air" aria-hidden="true"></div>
+      <div class="in">
+        <div class="owl"><Owl /></div>
+        <div>
+          <h2 id="rss-title">Nhận thư mới qua RSS</h2>
+          <p>Bài mới tự về trình đọc của bạn, không cần nhớ ghé thăm.</p>
+        </div>
+        <a class="button" href="/rss.xml"><Icon name="rss" />Đăng ký</a>
+      </div>
+      <div class="air" aria-hidden="true"></div>
     </aside>
   </div>
 
   {projects.length > 0 && (
-    <section class="projects" aria-labelledby="projects">
+    <section class="projects" aria-labelledby="projects" data-reveal>
       <div class="wrap">
         <div class="section-head">
           <h2 id="projects">Dự án</h2>
@@ -108,54 +123,153 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   )}
 </BaseLayout>
 
-<style>
-  .lead { padding-block: clamp(1.5rem, 2.8vw, 2.5rem); }
-  .lead .wrap { display: grid; gap: 2.5rem; align-items: center; }
-  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.875rem; }
-  .lead h2 { font-size: clamp(1.875rem, 1.3rem + 1.9vw, 2.75rem); letter-spacing: -0.015em; line-height: 1.25; }
-  .lead h2 a { text-decoration-color: transparent; text-decoration-thickness: 3px; }
-  .lead h2 a:hover { text-decoration-color: var(--brand-bright); }
-  .desc { max-width: 34rem; color: var(--on-brand-muted); font-size: 1.0625rem; }
-  .art { order: -1; display: block; }
+<script>
+  // Con tem nghiêng nhẹ theo con trỏ, dấu bưu điện lệch ngược lại cho có chiều sâu.
+  const mail = document.querySelector<HTMLElement>('[data-tilt]');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  .body { display: grid; gap: 3rem; padding-block: clamp(1.75rem, 3vw, 2.5rem); }
-  .body > * { min-width: 0; }
-  .posts ul { margin: 0; padding: 0; list-style: none; }
-  .posts li { padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
-  .empty { padding-block: 2rem; color: var(--muted); }
-  aside { display: grid; gap: 2.25rem; align-content: start; }
-  aside .section-head { margin-bottom: 1rem; }
-  .topics { margin: 0; padding: 0; list-style: none; }
-  .topics li { border-bottom: 1px solid var(--line); }
-  .topics a {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    min-height: 3.25rem;
-    color: var(--ink);
-    font-weight: 500;
-    text-decoration: none;
+  if (mail && fine && !calm) {
+    const lean = (x: number, y: number) => {
+      mail.style.setProperty('--rx', x.toFixed(3));
+      mail.style.setProperty('--ry', y.toFixed(3));
+    };
+    mail.addEventListener('pointermove', (event) => {
+      const box = mail.getBoundingClientRect();
+      lean(((event.clientX - box.left) / box.width - 0.5) * 2, ((event.clientY - box.top) / box.height - 0.5) * 2);
+    });
+    mail.addEventListener('pointerleave', () => lean(0, 0));
   }
-  .topics span { flex: 1; min-width: 0; }
-  .topics small { color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
-  .topics a:hover { color: var(--accent); }
+</script>
 
-  .projects { padding-block: clamp(2rem, 4vw, 3rem); background: var(--wash); }
+<style>
+  .hero { display: grid; gap: 2.5rem; align-items: center; padding-block: clamp(2rem, 4vw, 3.5rem); }
+  .intro { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
+  .intro h1 { max-width: 15ch; font-size: clamp(2.4rem, 1.3rem + 3.6vw, 4.6rem); line-height: 1.16; }
+  .lead { max-width: 35rem; color: var(--muted); font-size: 1.1875rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.75rem; }
+  .empty { color: var(--muted); }
+
+  .mail { --rx: 0; --ry: 0; position: relative; justify-self: center; width: min(21rem, 100%); padding: 1rem 1rem 0; }
+  .stamp-link { display: block; text-decoration: none; }
+  .stamp-link :global(.stamp) {
+    transform: perspective(900px) rotate(3deg) rotateX(calc(var(--ry) * -7deg)) rotateY(calc(var(--rx) * 9deg));
+  }
+  .mail :global(.pm) {
+    position: absolute;
+    top: 5.5rem;
+    left: -4.5rem;
+    width: 13rem;
+    rotate: -10deg;
+    translate: calc(var(--rx) * -10px) calc(var(--ry) * 7px);
+  }
+  .rubber {
+    position: absolute;
+    top: 0.2rem;
+    right: -0.8rem;
+    padding: 0.15rem 0.9rem;
+    border: 3px solid var(--red);
+    background: color-mix(in srgb, var(--paper) 60%, transparent);
+    color: var(--red);
+    font: 700 1.25rem/1.5 var(--font-label);
+    letter-spacing: 0.16em;
+    rotate: 9deg;
+  }
+  .now { display: flex; flex-direction: column; gap: 0.1rem; margin-top: 1.5rem; }
+  .now span { color: var(--red); font: 600 0.8125rem var(--font-label); letter-spacing: 0.2em; text-transform: uppercase; }
+  .now a { color: var(--ink); font: 800 1.125rem/1.4 var(--font-display); text-decoration-color: var(--yellow); text-decoration-thickness: 3px; }
+
+  .recent { padding-block: 1rem 0; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 1.1rem; }
+  .head h2 { font: 400 clamp(1.6rem, 1.3rem + 1vw, 2.2rem)/1.2 var(--font-slab); }
+  .head span, .foot span { color: var(--muted); font: 500 0.875rem var(--font-label); letter-spacing: 0.14em; text-transform: uppercase; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 2rem; padding-top: 0.75rem; border-top: 2px dotted var(--ink); }
+
+  .lower { display: grid; gap: 3rem; padding-block: clamp(2.5rem, 4vw, 3.5rem) 1rem; }
+  .lower > * { min-width: 0; }
+  .left { display: grid; gap: 2.5rem; align-content: start; }
+  .parcels { display: flex; flex-wrap: wrap; gap: 0.9rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+  .parcels a {
+    position: relative;
+    display: block;
+    padding: 0.45rem 1.1rem 0.45rem 2.1rem;
+    background: var(--yellow);
+    clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%);
+    color: #1c2250;
+    font: 600 1rem var(--font-label);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .parcels a::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 9px;
+    height: 9px;
+    margin-top: -4.5px;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .parcels li:nth-child(3n + 2) a { background: #c8d4f5; }
+  .parcels li:nth-child(3n) a { background: #f3b5a8; }
+  .parcels small { margin-left: 0.5rem; color: #b0301a; font: 700 0.875rem var(--font-label); }
+
+  /* Phong bì có viền hàng không ở trên và dưới. */
+  .envelope { align-self: start; background: var(--card); }
+  .envelope .air { margin-inline: 0; }
+  .envelope .in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.5rem 1.75rem;
+    border-inline: 2px solid var(--ink);
+  }
+  .envelope .owl { width: 4rem; }
+  .envelope h2 { color: var(--accent); font: 400 1.45rem/1.25 var(--font-slab); }
+  .envelope p { color: var(--muted); font-size: 0.9375rem; }
+
+  .projects { margin-top: clamp(2rem, 4vw, 3rem); padding-block: clamp(2rem, 4vw, 3rem); background: var(--wash); border-block: 2px solid var(--ink); }
   .projects .section-head { margin-bottom: 1.5rem; }
 
+  @media (max-width: 40rem) {
+    .envelope .in { grid-template-columns: auto minmax(0, 1fr); padding: 1.25rem; }
+    .envelope .button { grid-column: 1 / -1; justify-self: start; }
+    .mail :global(.pm) { left: -2rem; width: 10.5rem; }
+    .mail { margin-left: 2rem; width: min(18rem, 82%); }
+  }
   @media (min-width: 62rem) {
-    .lead .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
-    .art :global(.cover) { aspect-ratio: 16 / 9; }
-    .art { order: 0; }
-    .body { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 5rem; }
+    .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 3rem; }
+    .lower { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 4rem; }
   }
 
+  /* Vào trang: chữ hiện từng dòng, con tem rơi xuống rồi dấu bưu điện và nhãn đỏ được "đóng". */
   @media (prefers-reduced-motion: no-preference) {
-    .art { overflow: hidden; }
-    .art :global(.cover > *) { transition: scale 0.5s var(--ease); }
-    .art:hover :global(.cover > *) { scale: 1.03; }
-    .topics .icon { transition: translate 0.2s var(--ease); }
-    .topics a:hover .icon { translate: 4px 0; }
-    .lead h2 a { transition: text-decoration-color 0.2s; }
+    .intro > * { animation: rise 0.85s var(--ease) both; }
+    .intro > :nth-child(2) { animation-delay: 0.12s; }
+    .intro > :nth-child(3) { animation-delay: 0.26s; }
+    .intro > :nth-child(4) { animation-delay: 0.4s; }
+    .mail { animation: drop 0.95s var(--spring) 0.25s both; }
+    .mail :global(.pm) { animation: thump 0.6s var(--ease) 1.1s both; }
+    .rubber { animation: thump-red 0.55s var(--ease) 1.4s both; }
+    .stamp-link :global(.stamp) { transition: transform 0.35s var(--ease); }
+
+    @keyframes drop {
+      0% { opacity: 0; transform: translateY(-52px) rotate(-7deg) scale(1.07); }
+      55% { opacity: 1; }
+      100% { opacity: 1; transform: none; }
+    }
+    @keyframes thump {
+      0% { opacity: 0; rotate: -26deg; scale: 1.8; }
+      60% { opacity: 0.82; rotate: -8deg; scale: 0.93; }
+      100% { opacity: 0.82; rotate: -10deg; scale: 1; }
+    }
+    @keyframes thump-red {
+      0% { opacity: 0; rotate: 32deg; scale: 1.9; }
+      60% { opacity: 1; rotate: 7deg; scale: 0.92; }
+      100% { opacity: 1; rotate: 9deg; scale: 1; }
+    }
   }
 </style>

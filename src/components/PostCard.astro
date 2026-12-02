@@ -1,25 +1,24 @@
 ---
+// Con tem kèm chú thích: tiêu đề, mô tả ngắn và ngày đăng nằm dưới con tem.
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../utils/posts.ts';
 import { readingMinutes } from '../utils/readingTime.ts';
-import Cover from './Cover.astro';
+import Stamp from './Stamp.astro';
 import TagList from './TagList.astro';
 
 export interface Props {
   post: CollectionEntry<'blog'>;
-  /** `row`: ảnh bên trái, chữ bên phải khi đủ rộng. */
-  layout?: 'card' | 'row';
   heading?: 'h2' | 'h3';
   /** Thẻ nằm ở màn đầu. */
   eager?: boolean;
 }
-const { post, layout = 'card', heading: Heading = 'h2', eager = false } = Astro.props;
+const { post, heading: Heading = 'h2', eager = false } = Astro.props;
 const { id, data, body } = post;
 ---
 
-<article class={layout}>
+<article>
   <div class="inner">
-    <Cover class="thumb" seed={id} image={data.cover} eager={eager} />
+    <div class="plate"><Stamp post={post} eager={eager} /></div>
     <div class="text">
       <TagList tags={data.tags} />
       <Heading class="title">
@@ -35,30 +34,29 @@ const { id, data, body } = post;
 </article>
 
 <style>
-  article { container-type: inline-size; height: 100%; }
-  .inner { position: relative; display: flex; flex-direction: column; gap: 1.25rem; }
-  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; min-width: 0; }
+  article { height: 100%; }
+  .inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+  .plate { width: min(15rem, 100%); }
+  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; width: 100%; max-width: 19rem; min-width: 0; }
   /* Chủ đề nằm trên lớp phủ của liên kết để vẫn bấm được. */
   .text > :global(ul) { position: relative; z-index: 1; }
-  .title { font-size: 1.4rem; line-height: 1.4; }
+  .title { font-size: 1.3rem; line-height: 1.4; }
   .title a {
+    background: linear-gradient(var(--yellow), var(--yellow)) 0 92% / 0% 0.42em no-repeat;
     color: var(--ink);
-    text-decoration-color: transparent;
-    text-decoration-thickness: 2px;
+    text-decoration: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   /* Cả thẻ bấm được. */
   .title a::after { content: ''; position: absolute; inset: 0; }
-  .inner:hover .title a { color: var(--accent); text-decoration-color: currentColor; }
-  .desc { color: var(--muted); }
-
-  @container (min-width: 36rem) {
-    .row .inner { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; align-items: start; }
-    .row .title { font-size: 1.625rem; }
-  }
+  .inner:hover .title a { background-size: 100% 0.42em; }
+  .desc { color: var(--muted); font-size: 0.9375rem; }
+  .meta { font-family: var(--font-label); font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .inner :global(.thumb > *) { transition: scale 0.35s var(--ease); }
-    .inner:hover :global(.thumb > *) { scale: 1.04; }
-    .title a { transition: color 0.15s, text-decoration-color 0.15s; }
+    .plate { transition: translate 0.45s var(--spring), rotate 0.45s var(--spring); }
+    .inner:hover .plate { translate: 0 -8px; rotate: -2deg; }
+    .title a { transition: background-size 0.45s var(--ease); }
   }
 </style>

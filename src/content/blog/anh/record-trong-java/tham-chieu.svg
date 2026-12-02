@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="22" text-anchor="middle">
-  <rect width="960" height="300" fill="#f4f3ef"/>
-  <g fill="#ffffff" stroke="#775500" stroke-width="2">
+  <rect width="960" height="300" fill="#ebe4cd"/>
+  <g fill="#fffdf6" stroke="#2a4bb0" stroke-width="2">
     <rect x="40" y="40" width="280" height="90"/>
     <rect x="40" y="170" width="280" height="90"/>
     <rect x="600" y="105" width="320" height="90"/>
   </g>
-  <path d="M320 85h140v50h126M320 215h140v-50h126" fill="none" stroke="#775500" stroke-width="3"/>
-  <path d="M600 135l-16-9v18zM600 165l-16-9v18z" fill="#775500"/>
-  <g fill="#12100b">
+  <path d="M320 85h140v50h126M320 215h140v-50h126" fill="none" stroke="#2a4bb0" stroke-width="3"/>
+  <path d="M600 135l-16-9v18zM600 165l-16-9v18z" fill="#2a4bb0"/>
+  <g fill="#1c2250">
     <text x="180" y="80" font-weight="600">biến gio</text>
-    <text x="180" y="110" font-size="18" fill="#56524a">code bên ngoài vẫn giữ</text>
+    <text x="180" y="110" font-size="18" fill="#4d5380">code bên ngoài vẫn giữ</text>
     <text x="180" y="210" font-weight="600">don.mon()</text>
-    <text x="180" y="240" font-size="18" fill="#56524a">thành phần của record</text>
+    <text x="180" y="240" font-size="18" fill="#4d5380">thành phần của record</text>
     <text x="760" y="145" font-weight="600">một ArrayList</text>
-    <text x="760" y="175" font-size="18" fill="#56524a">[Cà phê, Bánh mì]</text>
+    <text x="760" y="175" font-size="18" fill="#4d5380">[Cà phê, Bánh mì]</text>
   </g>
 </svg>

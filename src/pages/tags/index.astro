@@ -29,11 +29,12 @@ const topics = collectTags(await getPosts());
 <style>
   .list { padding-block: 2rem 3.5rem; }
   li { position: relative; }
+  li > :global(.cover) { border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--shadow-ink); }
   .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
   h2 { font-size: 1.5rem; }
-  a { color: var(--ink); text-decoration-color: transparent; text-decoration-thickness: 2px; }
+  a { color: var(--ink); text-decoration-color: transparent; text-decoration-thickness: 3px; }
   a::after { content: ''; position: absolute; inset: 0; }
-  li:hover a { color: var(--accent); text-decoration-color: currentColor; }
-  span { flex: none; color: var(--muted); font-size: 0.875rem; }
+  li:hover a { text-decoration-color: var(--yellow); }
+  span { flex: none; color: var(--muted); font: 500 0.875rem var(--font-label); letter-spacing: 0.12em; text-transform: uppercase; }
   p { margin-top: 0.35rem; color: var(--muted); font-size: 0.9375rem; }
 </style>

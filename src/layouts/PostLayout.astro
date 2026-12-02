@@ -6,6 +6,8 @@ import Cover from '../components/Cover.astro';
 import Giscus from '../components/Giscus.astro';
 import Icon from '../components/Icon.astro';
 import Lightbox from '../components/Lightbox.astro';
+import Postmark from '../components/Postmark.astro';
+import Stamp from '../components/Stamp.astro';
 import TagList from '../components/TagList.astro';
 import TOC from '../components/TOC.astro';
 import { SITE } from '../consts.ts';
@@ -24,7 +26,10 @@ const { title, description, pubDate, updatedDate, tags, cover, coverAlt } = post
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const showToc = toc.length > 1;
 const minutes = readingMinutes(post.body ?? '');
-const { newer, older } = adjacentPosts(await getPosts(), post.id);
+const allPosts = await getPosts();
+const { newer, older } = adjacentPosts(allPosts, post.id);
+// Số thư: bài đầu tiên là thư số 01.
+const issue = String(allPosts.length - allPosts.findIndex((entry) => entry.id === post.id)).padStart(2, '0');
 const neighbours = [
   { post: older, label: 'Bài trước', icon: 'arrow-left' },
   { post: newer, label: 'Bài sau', icon: 'arrow-right' },
@@ -41,26 +46,35 @@ const neighbours = [
 >
   <div class="progress" aria-hidden="true"></div>
 
-  <article data-pagefind-body>
+  <div class="wrap letter-wrap">
+  <article class="letter" data-pagefind-body>
+    <div class="air" aria-hidden="true"></div>
     <header class="head">
-      <div class:list={['wrap', 'columns', { solo: !showToc }]}>
-        <div class="column">
-          <div data-pagefind-ignore><TagList tags={tags} /></div>
-          <h1>{title}</h1>
-          <p class="standfirst">{description}</p>
-          <p class="meta" data-pagefind-ignore>
-            <span><Icon name="user" />{SITE.author}</span>
-            <span><Icon name="calendar" />
-              <time datetime={pubDate.toISOString().slice(0, 10)}>{formatDate(pubDate)}</time>
-            </span>
-            {updatedDate && <span>Cập nhật {formatDate(updatedDate)}</span>}
-            <span><Icon name="clock" />{minutes} phút đọc</span>
-          </p>
+      <div class:list={['columns', { solo: !showToc }]}>
+        <div class="column head-grid">
+          <div class="head-text">
+            <p class="eyebrow" data-pagefind-ignore>Thư số {issue}{tags[0] ? ` · ${tags[0]}` : ''}</p>
+            <h1 class="display">{title}</h1>
+            <p class="standfirst">{description}</p>
+            <div data-pagefind-ignore><TagList tags={tags} /></div>
+            <p class="meta" data-pagefind-ignore>
+              <span><Icon name="user" />{SITE.author}</span>
+              <span><Icon name="calendar" />
+                <time datetime={pubDate.toISOString().slice(0, 10)}>{formatDate(pubDate)}</time>
+              </span>
+              {updatedDate && <span>Cập nhật {formatDate(updatedDate)}</span>}
+              <span><Icon name="clock" />{minutes} phút đọc</span>
+            </p>
+          </div>
+          <div class="head-stamp" data-pagefind-ignore aria-hidden="true">
+            <Stamp post={post} eager priority />
+            <Postmark class="pm" date={pubDate} id="post" />
+          </div>
         </div>
       </div>
     </header>
 
-    <div class:list={['wrap', 'columns', 'body', { solo: !showToc }]}>
+    <div class:list={['columns', 'body', { solo: !showToc }]}>
       <div class="column">
         {cover ? (
           <div class="cover-image" data-zoom>
@@ -79,13 +93,14 @@ const neighbours = [
           <slot />
         </div>
 
+        <p class="ps" data-pagefind-ignore>Tái bút: cảm ơn bạn đã đọc đến đây. Hẹn thư sau.</p>
         <div data-pagefind-ignore>
           {(newer || older) && (
             <nav class="pager" aria-label="Bài liền kề">
               {neighbours.map(({ post: other, label, icon }) =>
                 other ? (
                   <a href={`/blog/${other.id}/`}>
-                    <Cover seed={other.id} image={other.data.cover} width={240} />
+                    <Stamp post={other} />
                     <span>
                       <small><Icon name={icon} />{label}</small>
                       <strong>{other.data.title}</strong>
@@ -108,7 +123,9 @@ const neighbours = [
         </aside>
       )}
     </div>
+    <div class="air" aria-hidden="true"></div>
   </article>
+  </div>
   <Lightbox />
 </BaseLayout>
 
@@ -125,7 +142,7 @@ const neighbours = [
     const length = box.height - innerHeight / 2;
     const read = innerHeight / 2 - box.top;
     const progress = length > 0 ? Math.min(1, Math.max(0, read / length)) : 1;
-    bar.style.scale = `${progress} 1`;
+    bar.style.setProperty('--p', String(progress));
   }
 
   addEventListener(
@@ -143,26 +160,33 @@ const neighbours = [
 <style>
   .progress {
     position: fixed;
-    inset: calc(var(--header) - 3px) 0 auto;
+    inset: calc(var(--header) - 1px) auto auto 0;
     z-index: 21;
-    height: 3px;
-    background: var(--brand-bright);
-    scale: 0 1;
-    transform-origin: left;
+    width: calc(var(--p, 0) * 100%);
+    height: 6px;
+    background: var(--air) repeat-x;
+    background-size: 19px 6px;
   }
 
-  .head { padding-block: clamp(1.25rem, 2.5vw, 2rem); background: var(--wash); }
+  /* Bài viết là một lá thư: giấy kem, viền hàng không ở trên và dưới. */
+  .letter-wrap { padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem); }
+  .letter { background: var(--card); box-shadow: 8px 8px 0 var(--stamp-shadow); }
+  .letter > .air { width: 100%; }
   /* Đầu bài và thân bài dùng chung lưới để thẳng mép trái. */
-  .columns { display: grid; grid-template-columns: minmax(0, 56rem); justify-content: center; gap: 0 5rem; }
+  .columns { display: grid; grid-template-columns: minmax(0, 56rem); justify-content: center; gap: 0 4rem; padding-inline: clamp(1.25rem, 4vw, 3.5rem); }
   .column { min-width: 0; }
-  .head h1 { margin-top: 0.75rem; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.625rem); }
-  .standfirst { max-width: 44rem; margin-top: 0.5rem; color: var(--muted); font-size: 1.0625rem; }
-  .head .meta { margin-top: 0.75rem; }
+  .head { padding-block: clamp(1.75rem, 3vw, 2.75rem) 0.5rem; }
+  .head-grid { display: grid; gap: 1.25rem 2rem; align-items: start; }
+  .head-text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.85rem; min-width: 0; }
+  .head h1 { font-size: clamp(1.85rem, 1.3rem + 2.2vw, 3rem); line-height: 1.22; }
+  .standfirst { max-width: 44rem; color: var(--muted); font-size: 1.125rem; }
+  .head-stamp { position: relative; order: -1; width: 8.5rem; margin-left: 1.5rem; padding: 0.4rem; rotate: 3deg; }
+  .head-stamp :global(.pm) { position: absolute; top: 1rem; left: -3rem; width: 8rem; rotate: -10deg; }
 
   .body { padding-block: 1.75rem 3.5rem; }
-  .cover-image { margin-bottom: 1.75rem; }
+  .cover-image { margin-bottom: 1.75rem; border: 2px solid var(--ink); }
   .cover-image :global(.cover) { cursor: zoom-in; }
-  .body :global(.band) { margin-bottom: 1.75rem; }
+  .body :global(.band) { margin-bottom: 1.75rem; border: 2px solid var(--ink); }
   /* Màn rộng: bìa thấp lại, phần bị cắt xem được khi bấm phóng to. */
   @media (min-width: 48rem) {
     .cover-image :global(.cover) { aspect-ratio: 3 / 1; }
@@ -175,28 +199,48 @@ const neighbours = [
   .prose > :global(.table-wrap),
   .prose > :global(p:has(> img:only-child)) { max-width: 100%; }
 
-  details { margin-bottom: 2.5rem; padding: 0 1.25rem; background: var(--wash); }
-  summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; font-weight: 600; cursor: pointer; }
+  details { margin-bottom: 2.5rem; padding: 0 1.25rem; border: 2px solid var(--ink); background: var(--wash); }
+  summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; font: 600 1rem var(--font-label); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
   details[open] { padding-bottom: 1rem; }
   .toc { display: none; }
 
-  .pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 1.5rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 2px solid var(--ink); }
-  .pager a { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.25rem; align-items: center; color: var(--ink); text-decoration: none; }
+  .ps { margin-top: 2.5rem; padding-top: 1rem; border-top: 2px dotted var(--ink); font: italic 700 1.125rem/1.6 var(--font-display); }
+  .pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 1.5rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 3px double var(--ink); }
+  .pager a { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1.25rem; align-items: center; color: var(--ink); text-decoration: none; }
   .pager span { display: flex; flex-direction: column; gap: 0.35rem; }
-  .pager small { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.8125rem; }
+  .pager small { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font: 600 0.8125rem var(--font-label); letter-spacing: 0.14em; text-transform: uppercase; }
   .pager small :global(.icon) { width: 1rem; height: 1rem; }
-  .pager strong { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; line-height: 1.45; }
-  .pager a:hover strong { color: var(--accent); text-decoration: underline; }
+  .pager strong { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 800; line-height: 1.45; }
+  .pager a:hover strong { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; }
 
+  @media (min-width: 40rem) {
+    .head-grid { grid-template-columns: minmax(0, 1fr) 9.5rem; }
+    .head-stamp { order: 0; width: 9.5rem; margin-left: 0; }
+  }
   @media (min-width: 68rem) {
-    /* Cột chữ thẳng mép logo, mục lục thẳng mép phải của thanh đầu trang. */
-    .columns { grid-template-columns: minmax(0, 56rem) 18rem; justify-content: space-between; }
+    /* Cột chữ bên trái, mục lục bên phải. */
+    .columns { grid-template-columns: minmax(0, 56rem) 17rem; justify-content: space-between; }
     /* Bài không có mục lục thì cột chữ nằm giữa. */
     .columns.solo { grid-template-columns: minmax(0, 56rem); justify-content: center; }
     details { display: none; }
     .toc { display: block; font-size: 0.9375rem; }
     .toc nav { position: sticky; top: calc(var(--header) + 2.5rem); max-height: calc(100dvh - var(--header) - 4rem); overflow-y: auto; }
-    .toc p { margin-bottom: 0.75rem; font: 600 1.125rem var(--font-display); }
+    .toc p { margin-bottom: 0.75rem; font: 400 1.25rem var(--font-slab); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .head-text > * { animation: rise 0.8s var(--ease) both; }
+    .head-text > :nth-child(2) { animation-delay: 0.1s; }
+    .head-text > :nth-child(3) { animation-delay: 0.2s; }
+    .head-text > :nth-child(n + 4) { animation-delay: 0.3s; }
+    .head-stamp :global(.pm) { animation: thump 0.6s var(--ease) 0.9s both; }
+    @keyframes thump {
+      0% { opacity: 0; rotate: -28deg; scale: 1.8; }
+      60% { opacity: 0.82; rotate: -8deg; scale: 0.93; }
+      100% { opacity: 0.82; rotate: -10deg; scale: 1; }
+    }
+    .pager a :global(.stamp) { transition: translate 0.45s var(--spring), rotate 0.45s var(--spring); }
+    .pager a:hover :global(.stamp) { translate: 0 -5px; rotate: -3deg; }
   }
 </style>

@@ -1,0 +1,35 @@
+---
+// Dấu bưu điện đóng đè lên con tem, ghi ngày đăng bài.
+export interface Props {
+  date: Date;
+  /** Phân biệt các dấu trên cùng một trang (đường chữ cong cần id riêng). */
+  id: string;
+  class?: string;
+}
+const { date, id, class: className } = Astro.props;
+const day = String(date.getUTCDate()).padStart(2, '0');
+const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+const year = date.getUTCFullYear();
+const arc = `postmark-arc-${id}`;
+---
+
+<svg class:list={['postmark', className]} viewBox="0 0 190 100" aria-hidden="true">
+  <defs><path id={arc} d="M17 50a33 33 0 0 1 66 0" /></defs>
+  <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+    <circle cx="50" cy="50" r="40" />
+    <circle cx="50" cy="50" r="23" />
+    <path d="M96 30q9-6 18 0t18 0t18 0t18 0M96 44q9-6 18 0t18 0t18 0t18 0M96 58q9-6 18 0t18 0t18 0t18 0M96 72q9-6 18 0t18 0t18 0t18 0" />
+  </g>
+  <text fill="currentColor" style="font:600 8.5px var(--font-label);letter-spacing:.18em">
+    <textPath href={`#${arc}`} startOffset="50%" text-anchor="middle">BLOG · CÚ ĐÊM</textPath>
+  </text>
+  <text x="50" y="50" text-anchor="middle" fill="currentColor" style="font:700 13px var(--font-label)">{day}.{month}</text>
+  <text x="50" y="62" text-anchor="middle" fill="currentColor" style="font:600 8px var(--font-label);letter-spacing:.12em">{year}</text>
+</svg>
+
+<style>
+  .postmark { display: block; color: light-dark(var(--stamp-ink), #c8d4f5); opacity: 0.82; pointer-events: none; }
+  /* Mực đóng dấu thấm vào giấy; trên nền tối thì không thể "nhân" màu. */
+  :global([data-theme='light']) .postmark,
+  :global(html:not([data-theme])) .postmark { mix-blend-mode: multiply; }
+</style>

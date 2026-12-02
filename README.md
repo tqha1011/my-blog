@@ -27,6 +27,7 @@ lại các bài đã lưu trong cache. Lệnh `pnpm build` đã luôn làm việ
 - `Ctrl+K` hoặc `/` mở ô tìm bài.
 - Bấm vào ảnh trong bài để phóng to.
 - Bài không có ảnh bìa sẽ tự có bìa gạch bông, cố định theo tên file.
+- Mỗi bài là một con tem: nhãn là chủ đề đầu tiên trong `tags`, ngày là ngày đăng, mệnh giá là số phút đọc.
 
 ## Sửa thông tin của bạn
 
@@ -43,6 +44,16 @@ Màu của ảnh xem trước nằm riêng trong `src/utils/ogImage.ts`; favicon
 màu đánh dấu dòng trong khối mã ở `astro.config.mjs`.
 
 Giao diện sáng là mặc định; người đọc bấm nút mặt trăng ở đầu trang để chuyển sang tối.
+
+### Giao diện tem thư
+
+- Màu và phông chữ khai báo ở đầu `src/styles/global.css`. Con tem và nhãn bưu kiện giữ giấy kem ở cả
+  hai giao diện (biến `--stamp-*`).
+- Con tem vẽ bằng `src/components/Stamp.astro`; hình răng cưa sinh trong `src/utils/stamp.ts`.
+  Cú đêm ở `Owl.astro`, dấu bưu điện ở `Postmark.astro`.
+- Chuyển động nằm rải theo từng component, đều tự tắt khi người đọc bật "giảm chuyển động" của hệ điều
+  hành. Hiệu ứng chuyển trang là khối `@view-transition` trong `global.css`; xoá khối đó nếu muốn bỏ.
+- Khối mã luôn nền xanh mực, cấu hình ở `astro.config.mjs`.
 
 ## Viết bài mới
 

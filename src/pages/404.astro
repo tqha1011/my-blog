@@ -1,5 +1,5 @@
 ---
-import Cover from '../components/Cover.astro';
+import Owl from '../components/Owl.astro';
 import Icon from '../components/Icon.astro';
 import PostCard from '../components/PostCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -9,42 +9,70 @@ const posts = (await getPosts()).slice(0, 3);
 ---
 
 <BaseLayout title="Không tìm thấy trang">
-  <section class="missing on-brand">
-    <div class="wrap">
-      <div class="text">
-        <p class="code" aria-hidden="true">404</p>
-        <h1>Không tìm thấy trang này</h1>
-        <p class="hint">Đường dẫn có thể đã đổi. Hãy mở danh sách bài hoặc tìm theo từ khoá.</p>
-        <div class="actions">
-          <a class="button" href="/blog/"><Icon name="book-open" />Xem danh sách bài viết</a>
-          <button type="button" class="button ghost" data-search-open><Icon name="search" />Tìm kiếm</button>
-        </div>
+  <section class="missing wrap">
+    <div class="text">
+      <p class="eyebrow">Thư không tới được người nhận</p>
+      <p class="code display" aria-hidden="true">404</p>
+      <h1>Không tìm thấy trang này</h1>
+      <p class="hint">Đường dẫn có thể đã đổi. Hãy mở danh sách bài hoặc tìm theo từ khoá.</p>
+      <div class="actions">
+        <a class="button" href="/blog/"><Icon name="book-open" />Xem danh sách bài viết</a>
+        <button type="button" class="button ghost" data-search-open><Icon name="search" />Tìm kiếm</button>
       </div>
-      <Cover class="art" seed="404" columns={6} rows={5} />
+    </div>
+    <div class="returned" aria-hidden="true">
+      <div class="owl"><Owl /></div>
+      <span class="rubber">TRẢ LẠI NGƯỜI GỬI</span>
     </div>
   </section>
   {posts.length > 0 && (
     <section class="wrap latest" aria-labelledby="latest">
       <div class="section-head"><h2 id="latest">Bài mới nhất</h2></div>
-      <ul class="grid">
-        {posts.map((post) => <li><PostCard post={post} heading="h3" /></li>)}
-      </ul>
+      <div class="sheet">
+        <ul class="grid">
+          {posts.map((post) => <li><PostCard post={post} heading="h3" /></li>)}
+        </ul>
+      </div>
     </section>
   )}
 </BaseLayout>
 
 <style>
-  .missing { padding-block: clamp(2rem, 4vw, 3rem); }
-  .missing .wrap { display: grid; gap: 3rem; align-items: center; }
-  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
-  .code { color: var(--brand-bright); font: 600 clamp(4rem, 9vw, 7rem)/1 var(--font-mono); letter-spacing: -0.04em; }
-  .hint { color: var(--on-brand-muted); font-size: 1.125rem; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .missing :global(.art) { display: none; outline: 1px solid var(--brand-mid); }
-  .latest { display: grid; gap: 1.5rem; padding-block: 2rem 3.5rem; }
+  .missing { display: grid; gap: 3rem; align-items: center; padding-block: clamp(2rem, 5vw, 4rem); }
+  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
+  .code { font: 400 clamp(4.5rem, 10vw, 8rem)/1 var(--font-slab); }
+  .text h1 { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); }
+  .hint { max-width: 32rem; color: var(--muted); font-size: 1.125rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.5rem; }
+  .returned { position: relative; justify-self: center; width: min(16rem, 70%); padding: 2.5rem 1rem 1.5rem; }
+  .rubber {
+    position: absolute;
+    right: -1.5rem;
+    bottom: 1.2rem;
+    padding: 0.3rem 1rem;
+    border: 3px solid var(--red);
+    background: color-mix(in srgb, var(--paper) 60%, transparent);
+    color: var(--red);
+    font: 700 1.25rem/1.4 var(--font-label);
+    letter-spacing: 0.14em;
+    rotate: -12deg;
+  }
+  .latest { display: grid; gap: 1.5rem; padding-block: 1.5rem 3.5rem; }
 
   @media (min-width: 62rem) {
-    .missing .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); }
-    .missing :global(.art) { display: block; }
+    .missing { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .text > * { animation: rise 0.8s var(--ease) both; }
+    .text > :nth-child(2) { animation-delay: 0.1s; }
+    .text > :nth-child(n + 3) { animation-delay: 0.2s; }
+    .owl { animation: drop 0.9s var(--spring) 0.2s both; }
+    .rubber { animation: thump 0.55s var(--ease) 1s both; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-40px) rotate(-6deg); } }
+    @keyframes thump {
+      0% { opacity: 0; rotate: 20deg; scale: 1.9; }
+      60% { opacity: 1; rotate: -9deg; scale: 0.92; }
+      100% { opacity: 1; rotate: -12deg; scale: 1; }
+    }
   }
 </style>

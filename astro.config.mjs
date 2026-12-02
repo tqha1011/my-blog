@@ -22,33 +22,37 @@ export default defineConfig({
   integrations: [
     // Expressive Code phải đứng trước MDX.
     expressiveCode({
-      // Giao diện sáng đứng đầu để là mặc định khi chưa có JavaScript.
-      themes: ['github-light', 'github-dark-dimmed'],
+      // Khối mã luôn nền xanh mực như một bức điện báo, nên dùng một giao diện tối cho cả hai chế độ.
+      themes: ['github-dark-dimmed'],
       useDarkModeMediaQuery: false,
       defaultLocale: 'vi',
-      themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
       styleOverrides: {
         borderRadius: '0',
-        borderColor: 'var(--line)',
-        codeBackground: 'var(--wash)',
+        borderWidth: '2px',
+        borderColor: '#1c2250',
+        codeBackground: '#141a45',
         codeFontFamily: 'var(--font-mono)',
         codeFontSize: '0.875rem',
-        uiFontFamily: 'var(--font)',
+        uiFontFamily: 'var(--font-label)',
         textMarkers: {
-          markBackground: ({ theme }) => (theme.type === 'dark' ? '#3a2e10' : '#f6e9bf'),
-          markBorderColor: ({ theme }) => (theme.type === 'dark' ? '#eab838' : '#775500'),
+          markBackground: 'rgb(242 194 48 / 22%)',
+          markBorderColor: '#f2c230',
         },
         frames: {
-          frameBoxShadowCssValue: 'none',
-          editorTabBarBackground: 'var(--wash)',
-          editorTabBarBorderBottomColor: 'var(--line)',
-          editorActiveTabBackground: 'var(--wash)',
+          frameBoxShadowCssValue: '5px 5px 0 var(--shadow-ink)',
+          // Thanh tiêu đề vàng bơ, mép có đường đứt như băng giấy điện báo.
+          editorTabBarBackground: '#f2c230',
+          editorTabBarBorderBottomColor: '#1c2250',
+          editorActiveTabBackground: '#f2c230',
+          editorActiveTabForeground: '#1c2250',
           editorActiveTabBorderColor: 'transparent',
           editorActiveTabIndicatorTopColor: 'transparent',
-          editorActiveTabIndicatorBottomColor: 'var(--accent)',
-          terminalBackground: 'var(--wash)',
-          terminalTitlebarBackground: 'var(--wash)',
-          terminalTitlebarBorderBottomColor: 'var(--line)',
+          editorActiveTabIndicatorBottomColor: '#1c2250',
+          editorInactiveTabForeground: '#4d4220',
+          terminalBackground: '#141a45',
+          terminalTitlebarBackground: '#f2c230',
+          terminalTitlebarForeground: '#1c2250',
+          terminalTitlebarBorderBottomColor: '#1c2250',
           terminalTitlebarDotsOpacity: '0',
         },
       },

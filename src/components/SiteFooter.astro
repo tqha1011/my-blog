@@ -5,7 +5,7 @@ import Icon from './Icon.astro';
 const year = new Date().getFullYear();
 ---
 
-<footer class="on-brand">
+<footer>
   <div class="wrap">
     <p class="legal"><strong>{SITE.title}</strong> © {year} {SITE.author}</p>
     <nav aria-label="Chân trang">
@@ -17,17 +17,20 @@ const year = new Date().getFullYear();
       <li><a href="/rss.xml"><Icon name="rss" />RSS</a></li>
       {SITE.github && <li><a href={SITE.github}><Icon name="code" />GitHub</a></li>}
       {SOCIAL.map((link) => <li><a href={link.href}><Icon name="arrow-up-right" />{link.label}</a></li>)}
+      <li><a href="#top"><Icon name="arrow-up-right" class="up" />Lên đầu</a></li>
     </ul>
   </div>
+  <div class="air" aria-hidden="true"></div>
 </footer>
 
 <style>
-  footer { padding-block: 0.75rem; font-size: 0.875rem; }
-  .wrap { display: flex; flex-wrap: wrap; align-items: center; column-gap: 2.5rem; }
-  .legal { margin-right: auto; padding-block: 0.5rem; color: var(--on-brand-muted); }
-  strong { margin-right: 0.75rem; color: var(--on-brand); font: 600 1.0625rem var(--font-mono); }
+  footer { margin-top: 2rem; border-top: 2px solid var(--ink); font-size: 0.9375rem; }
+  .wrap { display: flex; flex-wrap: wrap; align-items: center; column-gap: 2.5rem; padding-block: 0.75rem; }
+  .legal { margin-right: auto; padding-block: 0.5rem; color: var(--muted); }
+  strong { margin-right: 0.75rem; color: var(--accent); font: 400 1.125rem var(--font-slab); }
   ul { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
-  a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; text-decoration: none; }
-  a:hover { color: var(--brand-bright); text-decoration: underline; }
+  a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; }
   a :global(.icon) { width: 1rem; height: 1rem; }
+  a :global(.up) { rotate: -45deg; }
 </style>

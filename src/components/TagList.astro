@@ -19,15 +19,19 @@ const { tags } = Astro.props;
   ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
   a {
     display: block;
-    padding: 0.2rem 0.7rem;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.7;
+    padding: 0.05rem 0.7rem;
+    border: 2px solid var(--ink);
+    background: var(--sky);
+    color: var(--ink);
+    font: 600 0.8125rem/1.7 var(--font-label);
+    letter-spacing: 0.08em;
     text-decoration: none;
+    text-transform: uppercase;
   }
-  a:hover { background: var(--accent); color: var(--on-accent); }
-  :global(.on-brand) a { background: var(--brand-mid); color: var(--on-brand); }
-  :global(.on-brand) a:hover { background: var(--brand-bright); color: var(--on-bright); }
+  li:nth-child(2n) a { background: var(--accent-soft); }
+  a:hover { background: var(--yellow); color: #1c2250; }
+  @media (prefers-reduced-motion: no-preference) {
+    a { transition: background-color 0.2s, translate 0.25s var(--spring); }
+    a:hover { translate: 0 -2px; }
+  }
 </style>

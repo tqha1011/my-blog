@@ -3,12 +3,17 @@ import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/400-italic.css';
 import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
-import '@fontsource/literata/400-italic.css';
-import '@fontsource/literata/600.css';
+import '@fontsource/alfa-slab-one/400.css';
+import '@fontsource/bitter/700.css';
+import '@fontsource/bitter/800.css';
+import '@fontsource/oswald/500.css';
+import '@fontsource/oswald/600.css';
+import '@fontsource/oswald/700.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import '../styles/global.css';
 
+import Motion from '../components/Motion.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 import SEO, { type Props as SEOProps } from '../components/SEO.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -48,14 +53,16 @@ const beaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
       />
     )}
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">Tới nội dung chính</a>
+    <div class="air" aria-hidden="true"></div>
     <SiteHeader />
     <main id="main">
       <slot />
     </main>
     <SiteFooter />
     <SearchDialog />
+    <Motion />
   </body>
 </html>
 
@@ -66,7 +73,7 @@ const beaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     left: 0.5rem;
     z-index: 30;
     padding: 0.6rem 1rem;
-    border: 2px solid var(--accent);
+    border: 2px solid var(--ink);
     background: var(--paper);
     transform: translateY(-200%);
   }

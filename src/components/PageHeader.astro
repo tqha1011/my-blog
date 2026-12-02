@@ -8,15 +8,19 @@ const { title, lead } = Astro.props;
 
 <header class="page-header">
   <div class="wrap">
-    <h1>{title}</h1>
+    <h1 class="display">{title}</h1>
     {lead && <p>{lead}</p>}
     <slot />
   </div>
 </header>
 
 <style>
-  .page-header { padding-block: clamp(1.25rem, 2.5vw, 2rem); background: var(--wash); }
-  h1 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem); }
-  p { max-width: 40rem; margin-top: 0.25rem; color: var(--muted); }
-  .wrap > :global(nav) { margin-top: 1rem; }
+  .page-header { padding-block: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.25rem, 2.5vw, 2rem); border-bottom: 3px double var(--ink); }
+  h1 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); }
+  p { max-width: 40rem; margin-top: 0.5rem; color: var(--muted); font-size: 1.0625rem; }
+  .wrap > :global(nav) { margin-top: 1.25rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    h1, p { animation: rise 0.8s var(--ease) both; }
+    p { animation-delay: 0.1s; }
+  }
 </style>

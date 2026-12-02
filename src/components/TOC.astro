@@ -51,9 +51,32 @@ const { headings } = Astro.props;
 </script>
 
 <style>
-  ol { margin: 0; padding: 0; border-left: 2px solid var(--line); list-style: none; line-height: 1.55; }
-  a { display: block; margin-left: -2px; padding: 0.4rem 0 0.4rem 1rem; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; }
+  ol { margin: 0; padding: 0; border-left: 3px solid var(--line); counter-reset: toc; list-style: none; line-height: 1.5; }
+  li { display: flex; align-items: baseline; gap: 0.5rem; counter-increment: toc; }
+  li::after {
+    content: counter(toc, decimal-leading-zero);
+    flex: none;
+    color: var(--red);
+    font: 600 0.8125rem var(--font-mono);
+  }
+  li.nested { counter-increment: none; }
+  li.nested::after { content: ''; }
+  a {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-left: -3px;
+    padding: 0.4rem 0 0.4rem 1rem;
+    border-left: 3px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  /* Đường chấm nối tên mục với số thứ tự, như mục lục in. */
+  a::after { content: ''; flex: 1; min-width: 1rem; border-bottom: 2px dotted var(--line); translate: 0 -0.25em; }
   .nested a { padding-left: 2rem; }
+  .nested a::after { display: none; }
   a:hover { color: var(--accent); }
-  a[aria-current] { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+  a[aria-current] { border-left-color: var(--red); color: var(--ink); font-weight: 700; }
+  a[aria-current]::after { border-bottom-color: var(--ink); }
 </style>

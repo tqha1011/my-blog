@@ -27,7 +27,7 @@ const TECH = [
 <ul>
   {TECH.map(([logo, name]) => (
     <li
-      style={`--dark:${readableLogoColor(logo.hex, '#151310')};--light:${readableLogoColor(logo.hex, '#f4f3ef')}`}
+      style={`--dark:${readableLogoColor(logo.hex, '#161b3a')};--light:${readableLogoColor(logo.hex, '#ebe4cd')}`}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logo.path} /></svg>
       <span>{name}</span>
@@ -40,7 +40,7 @@ const TECH = [
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
+    gap: 3px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -52,9 +52,11 @@ const TECH = [
     align-items: center;
     gap: 0.6rem;
     padding: 1.1rem 0.25rem 0.8rem;
-    background: var(--wash);
+    border: 2px solid var(--ink);
+    background: var(--card);
     color: var(--muted);
-    font-size: 0.75rem;
+    font: 500 0.8125rem var(--font-label);
+    letter-spacing: 0.06em;
   }
   /* Để yên thì một màu cho đỡ rối; rê chuột vào mới hiện màu thương hiệu. */
   svg { width: 1.75rem; height: 1.75rem; fill: var(--muted); color: var(--ink); }

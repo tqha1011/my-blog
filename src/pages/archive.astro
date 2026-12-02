@@ -30,9 +30,9 @@ const years = groupByYear(await getPosts());
 
 <style>
   .list { padding-block: 2rem 3.5rem; }
-  section { display: grid; gap: 1rem 3rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+  section { display: grid; gap: 1rem 3rem; padding-top: 1rem; border-top: 3px double var(--ink); }
   section + section { margin-top: 3.5rem; }
-  h2 { font-size: 2.5rem; font-variant-numeric: tabular-nums; }
+  h2 { color: var(--accent); font: 400 2.5rem/1.2 var(--font-slab); font-variant-numeric: tabular-nums; text-shadow: 3px 3px 0 var(--display-shadow); }
   ol { margin: 0; padding: 0; list-style: none; }
   li {
     position: relative;
@@ -41,14 +41,14 @@ const years = groupByYear(await getPosts());
     gap: 0 1.5rem;
     align-items: center;
     padding-block: 1.1rem;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 2px dotted var(--line);
   }
-  time { grid-column: 1 / -1; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  time { grid-column: 1 / -1; color: var(--muted); font: 500 0.875rem var(--font-label); letter-spacing: 0.1em; font-variant-numeric: tabular-nums; }
   h3 { font-size: 1.35rem; font-weight: 600; }
   a { color: var(--ink); text-decoration: none; }
   a::after { content: ''; position: absolute; inset: 0; }
-  li:hover a,
-  li:hover :global(.icon) { color: var(--accent); }
+  li:hover a { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; }
+  li:hover :global(.icon) { color: var(--red); }
 
   @media (min-width: 46rem) {
     li { grid-template-columns: 7.5rem minmax(0, 1fr) auto; }

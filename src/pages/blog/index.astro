@@ -14,9 +14,11 @@ const posts = await getPosts();
   </PageHeader>
   <div class="wrap list">
     {posts.length > 0 ? (
-      <ul class="grid">
-        {posts.map((post, index) => <li><PostCard post={post} eager={index < 3} /></li>)}
-      </ul>
+      <div class="sheet">
+        <ul class="grid">
+          {posts.map((post, index) => <li><PostCard post={post} eager={index < 3} /></li>)}
+        </ul>
+      </div>
     ) : (
       <p>Chưa có bài nào. Thêm một file vào <code>src/content/blog/</code> để bắt đầu.</p>
     )}

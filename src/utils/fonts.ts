@@ -7,13 +7,15 @@ import latin500 from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-500-
 import latin600 from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-600-normal.woff2?url';
 import ext400 from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-400-normal.woff2?url';
 import ext500 from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-500-normal.woff2?url';
-import titleVi from '@fontsource/literata/files/literata-vietnamese-600-normal.woff2?url';
-import titleLatin from '@fontsource/literata/files/literata-latin-600-normal.woff2?url';
-import titleExt from '@fontsource/literata/files/literata-latin-ext-600-normal.woff2?url';
+import slabVi from '@fontsource/alfa-slab-one/files/alfa-slab-one-vietnamese-400-normal.woff2?url';
+import slabLatin from '@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2?url';
+import titleVi from '@fontsource/bitter/files/bitter-vietnamese-800-normal.woff2?url';
+import titleLatin from '@fontsource/bitter/files/bitter-latin-800-normal.woff2?url';
+import labelVi from '@fontsource/oswald/files/oswald-vietnamese-600-normal.woff2?url';
+import labelLatin from '@fontsource/oswald/files/oswald-latin-600-normal.woff2?url';
 import mono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
-import mono600 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2?url';
 
 export const PRELOAD_FONTS = [
   vi400, vi500, vi600, latin400, latin500, latin600, ext400, ext500,
-  titleVi, titleLatin, titleExt, mono400, mono600,
+  slabVi, slabLatin, titleVi, titleLatin, labelVi, labelLatin, mono400,
 ];
